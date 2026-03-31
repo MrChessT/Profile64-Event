@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile64 · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700&family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080810;--bg2:#0d0d1a;--bg3:#12121f;
+  --surface:#14141f;--surface2:#1a1a2e;
+  --border:rgba(201,168,76,.12);--border2:rgba(201,168,76,.3);
+  --gold:#c9a84c;--gold2:#f5e9c8;--gold-dim:rgba(201,168,76,.09);
+  --green:#4ade80;--green-dim:rgba(74,222,128,.09);
+  --red:#f87171;--red-dim:rgba(248,113,113,.09);
+  --blue:#60a5fa;
+  --muted:#5a5a7a;--text:#e8e8f0;--text2:#8888a8;
+  --fd:'Cormorant Garamond',serif;
+  --fb:'Outfit',sans-serif;
+  --fm:'JetBrains Mono',monospace;
+  --r:10px;--rsm:7px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:15px;min-height:100vh;}
+
+/* ── LOGIN ── */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;}
+.login-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:2.5rem;width:100%;max-width:360px;}
+.login-logo{display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem;}
+.logo-box{width:28px;height:28px;border:1.5px solid var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.62rem;color:var(--gold);font-weight:700;}
+.login-title{font-family:var(--fd);font-size:1.5rem;color:var(--gold2);font-weight:700;}
+.login-sub{font-family:var(--fm);font-size:.62rem;color:var(--muted);margin-bottom:1.5rem;}
+.field label{display:block;font-family:var(--fm);font-size:.57rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem;}
+.field input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-family:var(--fb);font-size:.9rem;padding:.58rem .8rem;outline:none;transition:border-color .2s;margin-bottom:.9rem;}
+.field input:focus{border-color:var(--gold);}
+.btn-login{width:100%;background:var(--gold);color:#08080f;border:none;padding:.75rem;border-radius:var(--rsm);font-family:var(--fb);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-login:hover{background:var(--gold2);}
+.login-err{font-family:var(--fm);font-size:.65rem;color:var(--red);background:var(--red-dim);border:1px solid rgba(248,113,113,.22);padding:.45rem .7rem;border-radius:var(--rsm);margin-bottom:.7rem;display:none;}
+
+/* ── MAIN ── */
+.main-wrap{display:none;padding:1.5rem 2rem;max-width:1200px;margin:0 auto;}
+.top-bar{display:flex;align-items:center;gap:1rem;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.top-logo{display:flex;align-items:center;gap:.6rem;}
+.top-title{font-family:var(--fd);font-size:1.4rem;color:var(--gold2);font-weight:700;}
+.top-badge{font-family:var(--fm);font-size:.6rem;background:var(--red-dim);border:1px solid rgba(248,113,113,.22);color:var(--red);padding:.2rem .6rem;border-radius:10px;}
+.btn-refresh{background:var(--gold-dim);border:1px solid var(--border2);color:var(--gold);font-family:var(--fm);font-size:.65rem;padding:.35rem .85rem;border-radius:var(--rsm);cursor:pointer;transition:all .2s;margin-left:auto;}
+.btn-refresh:hover{background:var(--gold);color:#08080f;}
+
+/* ── STATS ROW ── */
+.stats-row{display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.4rem;flex:1;min-width:140px;}
+.stat-n{font-family:var(--fd);font-size:2rem;font-weight:700;color:var(--gold);}
+.stat-l{font-family:var(--fm);font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+
+/* ── SECTION ── */
+.section{margin-bottom:2.5rem;}
+.section-head{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem;}
+.section-title{font-family:var(--fd);font-size:1.3rem;color:var(--gold2);font-weight:700;}
+.section-badge{font-family:var(--fm);font-size:.6rem;background:var(--gold-dim);border:1px solid var(--border2);color:var(--gold);padding:.15rem .5rem;border-radius:8px;}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap;}
+.tab-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-family:var(--fm);font-size:.62rem;padding:.32rem .75rem;border-radius:var(--rsm);cursor:pointer;transition:all .2s;}
+.tab-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+
+/* ── GAME CARDS ── */
+.games-grid{display:flex;flex-direction:column;gap:.65rem;}
+.game-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;transition:border-color .2s;}
+.game-card:hover{border-color:var(--border2);}
+.gc-info{flex:1;min-width:0;}
+.gc-vs{font-family:var(--fb);font-size:.92rem;color:var(--text);font-weight:500;}
+.gc-meta{font-family:var(--fm);font-size:.62rem;color:var(--muted);margin-top:.15rem;}
+.gc-tags{display:flex;gap:.35rem;margin-top:.3rem;flex-wrap:wrap;}
+.gc-tag{font-family:var(--fm);font-size:.56rem;padding:.1rem .35rem;border-radius:4px;}
+.tag-a{background:rgba(96,165,250,.1);color:var(--blue);border:1px solid rgba(96,165,250,.2);}
+.tag-b{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid var(--border2);}
+.tag-mejor{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.2);}
+.tag-peor{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2);}
+.tag-pending{background:rgba(250,200,80,.08);color:#f5c842;border:1px solid rgba(250,200,80,.2);}
+.tag-active{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.2);}
+.tag-rejected{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,.2);}
+.gc-jugador{font-family:var(--fm);font-size:.6rem;color:var(--text2);}
+.gc-votos{font-family:var(--fm);font-size:.68rem;color:var(--muted);flex-shrink:0;text-align:center;min-width:60px;}
+.gc-votos span{display:block;font-family:var(--fd);font-size:1.1rem;color:var(--gold);}
+
+.gc-actions{display:flex;gap:.4rem;flex-shrink:0;}
+.btn-accept{background:var(--green-dim);border:1px solid rgba(74,222,128,.3);color:var(--green);font-family:var(--fm);font-size:.63rem;font-weight:600;padding:.32rem .75rem;border-radius:var(--rsm);cursor:pointer;transition:all .2s;}
+.btn-accept:hover{background:var(--green);color:#08080f;}
+.btn-accept.active-state{background:var(--green);color:#08080f;border-color:var(--green);}
+.btn-reject{background:var(--red-dim);border:1px solid rgba(248,113,113,.3);color:var(--red);font-family:var(--fm);font-size:.63rem;font-weight:600;padding:.32rem .75rem;border-radius:var(--rsm);cursor:pointer;transition:all .2s;}
+.btn-reject:hover{background:var(--red);color:#fff;}
+.btn-reject.rejected-state{background:var(--red);color:#fff;border-color:var(--red);}
+
+/* ── REGISTROS TABLE ── */
+.reg-table{width:100%;border-collapse:collapse;}
+.reg-table th{font-family:var(--fm);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.6rem 1rem;text-align:left;border-bottom:1px solid var(--border);background:var(--bg3);}
+.reg-table td{padding:.65rem 1rem;border-bottom:1px solid var(--border);font-family:var(--fb);font-size:.85rem;color:var(--text2);}
+.reg-table tr:last-child td{border-bottom:none;}
+.reg-table tr:hover td{background:rgba(201,168,76,.03);}
+.reg-num{font-family:var(--fm);font-size:.65rem;color:var(--muted);}
+.reg-date{font-family:var(--fm);font-size:.65rem;color:var(--muted);}
+
+.empty-state{text-align:center;padding:2.5rem;font-family:var(--fm);font-size:.65rem;color:var(--muted);}
+.loading-state{text-align:center;padding:2rem;font-family:var(--fm);font-size:.65rem;color:var(--muted);}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surface);border:1px solid rgba(74,222,128,.3);border-radius:var(--r);padding:.85rem 1.2rem;font-family:var(--fm);font-size:.7rem;color:var(--green);transform:translateY(120%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.toast.show{transform:translateY(0);}
+.toast.err{color:var(--red);border-color:rgba(248,113,113,.3);}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ───────────────────────────────────────── -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-box">P64</div>
+      <span style="font-family:var(--fd);font-size:1.2rem;color:var(--gold2);font-weight:700">Profile64</span>
+    </div>
+    <div class="login-title">Panel de Admin</div>
+    <div class="login-sub">Acceso restringido · Evento Torneo</div>
+    <div id="login-err" class="login-err"></div>
+    <div class="field">
+      <label>Clave de administrador</label>
+      <input type="password" id="admin-key-input" placeholder="••••••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Entrar →</button>
+  </div>
+</div>
+
+<!-- ── MAIN ────────────────────────────────────────── -->
+<div class="main-wrap" id="main-wrap">
+  <div class="top-bar">
+    <div class="top-logo">
+      <div class="logo-box">P64</div>
+      <span class="top-title">Admin · Evento</span>
+    </div>
+    <span class="top-badge">🔒 Admin</span>
+    <button class="btn-refresh" onclick="loadAll()">↻ Actualizar</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-n" id="st-registros">—</div><div class="stat-l">Registrados</div></div>
+    <div class="stat-card"><div class="stat-n" id="st-partidas">—</div><div class="stat-l">Partidas enviadas</div></div>
+    <div class="stat-card"><div class="stat-n" id="st-activas">—</div><div class="stat-l">Activadas para votar</div></div>
+    <div class="stat-card"><div class="stat-n" id="st-votos">—</div><div class="stat-l">Votos totales</div></div>
+  </div>
+
+  <!-- Candidaturas -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">Candidaturas al premio</span>
+      <span class="section-badge" id="badge-partidas">0</span>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setTab('all',this)">Todas</button>
+      <button class="tab-btn" onclick="setTab('pending',this)">⏳ Pendientes</button>
+      <button class="tab-btn" onclick="setTab('active',this)">✓ Activas</button>
+      <button class="tab-btn" onclick="setTab('rejected',this)">✗ Rechazadas</button>
+      <button class="tab-btn" onclick="setTab('A_mejor',this)">A · Mejor</button>
+      <button class="tab-btn" onclick="setTab('A_peor',this)">A · Peor</button>
+      <button class="tab-btn" onclick="setTab('B_mejor',this)">B · Mejor</button>
+      <button class="tab-btn" onclick="setTab('B_peor',this)">B · Peor</button>
+    </div>
+    <div class="games-grid" id="games-grid">
+      <div class="loading-state">Cargando…</div>
+    </div>
+  </div>
+
+  <!-- Registros -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">Jugadores registrados</span>
+      <span class="section-badge" id="badge-registros">0</span>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;">
+      <table class="reg-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Fecha registro</th>
+          </tr>
+        </thead>
+        <tbody id="reg-tbody">
+          <tr><td colspan="4" class="loading-state">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ───────────────────────────────────────────
+// Cambia esto por tu URL de Railway/ngrok
+const API = 'https://profile64-backend-production.up.railway.app/api';
+
+let adminKey = '';
+let allPartidas = [];
+let currentTab = 'all';
+
+// ── LOGIN ─────────────────────────────────────────────
+function doLogin(){
+  const key = document.getElementById('admin-key-input').value.trim();
+  const err = document.getElementById('login-err');
+  if(!key){ err.textContent='Introduce la clave.'; err.style.display='block'; return; }
+  adminKey = key;
+  // Verificar clave intentando cargar resultados
+  loadAll(true);
+}
+
+// ── LOAD ALL ──────────────────────────────────────────
+async function loadAll(isLogin=false){
+  try{
+    const r = await fetch(`${API}/evento/resultados?adminKey=${encodeURIComponent(adminKey)}`);
+    if(r.status===403){
+      if(isLogin){
+        const err=document.getElementById('login-err');
+        err.textContent='Clave incorrecta.'; err.style.display='block';
+      }
+      return;
+    }
+    const d = await r.json();
+    if(isLogin){
+      document.getElementById('login-wrap').style.display='none';
+      document.getElementById('main-wrap').style.display='block';
+    }
+    renderStats(d);
+    renderPartidas(d);
+    renderRegistros(d);
+  }catch(e){
+    if(isLogin){
+      const err=document.getElementById('login-err');
+      err.textContent='No se pudo conectar con el servidor.'; err.style.display='block';
+    }
+    showToast('Error de conexión',true);
+  }
+}
+
+// ── STATS ─────────────────────────────────────────────
+function renderStats(d){
+  const partidas = Object.values(d.ranking||{}).flat();
+  const activas  = partidas.filter(p=>p.activa).length;
+  const votos    = partidas.reduce((acc,p)=>(acc+p.totalMejor+p.totalPeor),0);
+  document.getElementById('st-registros').textContent = d.totalRegistros||0;
+  document.getElementById('st-partidas').textContent  = partidas.length;
+  document.getElementById('st-activas').textContent   = activas;
+  document.getElementById('st-votos').textContent     = votos;
+  document.getElementById('badge-partidas').textContent  = partidas.length;
+  document.getElementById('badge-registros').textContent = d.totalRegistros||0;
+  allPartidas = partidas;
+}
+
+// ── TABS ──────────────────────────────────────────────
+function setTab(tab, btn){
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPartidasFiltered();
+}
+
+function renderPartidas(d){
+  allPartidas = Object.values(d.ranking||{}).flat();
+  renderPartidasFiltered();
+}
+
+function renderPartidasFiltered(){
+  const grid = document.getElementById('games-grid');
+  let filtered = allPartidas;
+
+  if(currentTab==='pending')  filtered=allPartidas.filter(p=>!p.activa&&!p.rechazada);
+  else if(currentTab==='active')   filtered=allPartidas.filter(p=>p.activa);
+  else if(currentTab==='rejected') filtered=allPartidas.filter(p=>p.rechazada);
+  else if(currentTab.includes('_')){
+    const [cat,cand]=currentTab.split('_');
+    filtered=allPartidas.filter(p=>p.categoria===cat&&p.candidatura===cand);
+  }
+
+  if(!filtered.length){
+    grid.innerHTML='<div class="empty-state">No hay partidas en esta categoría.</div>';
+    return;
+  }
+
+  grid.innerHTML='';
+  filtered.forEach(p=>{
+    const estado = p.rechazada?'rechazada':p.activa?'active':'pending';
+    const estadoLabel = p.rechazada?'Rechazada':p.activa?'Activa para votar':'Pendiente revisión';
+    const estadoCls   = p.rechazada?'tag-rejected':p.activa?'tag-active':'tag-pending';
+    const catCls = p.categoria==='A'?'tag-a':'tag-b';
+    const candCls = p.candidatura==='mejor'?'tag-mejor':'tag-peor';
+    const totalVotos = (p.totalMejor||0)+(p.totalPeor||0);
+
+    const card = document.createElement('div');
+    card.className='game-card';
+    card.id='card-'+p.id;
+    card.innerHTML=`
+      <div class="gc-info">
+        <div class="gc-vs">${esc(p.blancas)} vs ${esc(p.negras)}</div>
+        <div class="gc-meta">por ${esc(p.jugador)}</div>
+        <div class="gc-tags">
+          <span class="gc-tag ${catCls}">Cat. ${p.categoria}</span>
+          <span class="gc-tag ${candCls}">${p.candidatura==='mejor'?'Mejor':'Peor'} partida</span>
+          <span class="gc-tag ${estadoCls}">${estadoLabel}</span>
+        </div>
+      </div>
+      <div class="gc-votos">
+        <span>${totalVotos}</span>votos
+      </div>
+      <div class="gc-actions">
+        <button class="btn-accept ${p.activa?'active-state':''}"
+          id="btn-accept-${p.id}"
+          onclick="activar('${p.id}',${!p.activa})">
+          ${p.activa?'✓ Activa':'Activar'}
+        </button>
+        <button class="btn-reject ${p.rechazada?'rejected-state':''}"
+          id="btn-reject-${p.id}"
+          onclick="rechazar('${p.id}',${!p.rechazada})">
+          ${p.rechazada?'✗ Rechazada':'Rechazar'}
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ── ACTIVAR ───────────────────────────────────────────
+async function activar(id, activate){
+  try{
+    const r = await fetch(`${API}/evento/partidas/${id}/activar`,{
+      method:'PATCH',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({adminKey, activa: activate}),
+    });
+    const d = await r.json();
+    if(!r.ok){ showToast(d.message||'Error',true); return; }
+    showToast(activate?'✓ Partida activada para votación':'Partida desactivada');
+    // Update local state
+    const p = allPartidas.find(x=>x.id==id);
+    if(p){ p.activa=activate; p.rechazada=false; }
+    renderPartidasFiltered();
+    // Update stat
+    document.getElementById('st-activas').textContent=allPartidas.filter(x=>x.activa).length;
+  }catch{ showToast('Error de conexión',true); }
+}
+
+// ── RECHAZAR ──────────────────────────────────────────
+async function rechazar(id, reject){
+  if(reject && !confirm('¿Rechazar esta partida? El jugador verá el estado "Rechazada".')) return;
+  try{
+    const endpoint = reject
+      ? `${API}/evento/partidas/${id}/rechazar`
+      : `${API}/evento/partidas/${id}/activar`;
+    const body = reject
+      ? {adminKey}
+      : {adminKey, activa:false};
+    const r = await fetch(endpoint,{
+      method:'PATCH',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body),
+    });
+    const d = await r.json();
+    if(!r.ok){ showToast(d.message||'Error',true); return; }
+    showToast(reject?'✗ Partida rechazada':'Estado actualizado');
+    const p = allPartidas.find(x=>x.id==id);
+    if(p){ p.rechazada=reject; if(reject)p.activa=false; }
+    renderPartidasFiltered();
+  }catch{ showToast('Error de conexión',true); }
+}
+
+// ── REGISTROS ─────────────────────────────────────────
+function renderRegistros(d){
+  const tbody = document.getElementById('reg-tbody');
+  const regs  = d.registros||[];
+  if(!regs.length){
+    tbody.innerHTML='<tr><td colspan="4" class="empty-state">Sin registros aún.</td></tr>';
+    return;
+  }
+  tbody.innerHTML='';
+  regs.forEach((r,i)=>{
+    const fecha = r.fecha ? new Date(r.fecha).toLocaleString('es-ES',{
+      day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'
+    }) : '—';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="reg-num">${i+1}</td>
+      <td style="color:var(--text)">${esc(r.nombre)}</td>
+      <td>${esc(r.email)}</td>
+      <td class="reg-date">${fecha}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ── UTILS ─────────────────────────────────────────────
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function showToast(msg, isErr=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast'+(isErr?' err':'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Auto-refresh cada 30 segundos cuando está abierto
+setInterval(()=>{ if(adminKey) loadAll(); }, 30000);
+</script>
+</body>
+</html>

@@ -368,7 +368,7 @@ body > img[src*="chesspieces"] {
 
 <script>
   // ← Cambia esto por tu URL de ngrok antes de subir
-  const API = 'http://localhost:5000/api';
+ const API = 'https://profile64-backend-production.up.railway.app/api';
   // Ruta al CSV de aperturas — ajusta si la sirves desde otro sitio
   const OPENINGS_CSV = '../assets/data/openings.csv';
 </script>
@@ -1230,6 +1230,7 @@ function closeBoard(){
   document.getElementById('board-ov').classList.remove('on');
   document.removeEventListener('keydown',kbH);
   if(bi){bi.destroy();bi=null;}
+  setTimeout(purgePieces,100);
 }
 function renderMovesBoard(){
   const wrap=document.getElementById('bov-moves');wrap.innerHTML='';
@@ -1268,6 +1269,7 @@ function setManualColor(btn,color){
 }
 function openManual(){
   if(!currentUser){alert('Inicia sesión para añadir partidas.');return;}
+  purgePieces();
   manualMoves=[];manualChess=new CC();manualColor='white';
   document.getElementById('m-preview').textContent='—';
   document.getElementById('manual-count').textContent='0 movimientos';
@@ -1294,7 +1296,7 @@ function openManual(){
   });
   document.getElementById('manual-ov').classList.add('on');
 }
-function closeManual(){document.getElementById('manual-ov').classList.remove('on');}
+function closeManual(){document.getElementById('manual-ov').classList.remove('on');if(manualBoard){manualBoard.destroy();manualBoard=null;}setTimeout(purgePieces,100);}
 function undoManual(){
   if(!manualMoves.length)return;
   manualChess.undo();manualMoves.pop();
@@ -1586,6 +1588,25 @@ async function fetchTorneo(){
     console.warn('[Torneo]',err.message);
   }
 }
+
+// ══════════════════════════════════════════════════════════
+//  FIX: eliminar piezas fantasma del DOM
+// ══════════════════════════════════════════════════════════
+function purgePieces(){
+  // Chessboard.js añade imágenes sueltas al body durante el drag
+  // Si el drag se interrumpe quedan flotando — las eliminamos
+  document.querySelectorAll('body > img[src*="chesspieces"]').forEach(el=>el.remove());
+  document.querySelectorAll('body > .ui-draggable-dragging').forEach(el=>el.remove());
+  // También limpiar cualquier elemento de drag de jQuery UI suelto
+  document.querySelectorAll('body > img[style*="position: absolute"]').forEach(el=>{
+    if(el.src&&el.src.includes('chess')) el.remove();
+  });
+}
+// Limpiar periódicamente cada 2s por seguridad
+setInterval(purgePieces, 2000);
+// Limpiar al hacer click en cualquier overlay (por si se cierra durante drag)
+document.addEventListener('mouseup', ()=>setTimeout(purgePieces,300));
+document.addEventListener('touchend',()=>setTimeout(purgePieces,300));
 </script>
 </body>
 </html>
