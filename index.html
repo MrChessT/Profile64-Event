@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile64 · Evento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<style>
+:root {
+  --bg:#080810; --bg2:#0d0d1a; --bg3:#12121f;
+  --surface:#14141f; --surface2:#1a1a2e;
+  --border:rgba(201,168,76,.12); --border2:rgba(201,168,76,.3);
+  --gold:#c9a84c; --gold2:#f5e9c8; --gold-dim:rgba(201,168,76,.09);
+  --green:#4ade80; --green-dim:rgba(74,222,128,.09);
+  --red:#f87171;   --red-dim:rgba(248,113,113,.09);
+  --blue:#60a5fa;
+  --muted:#5a5a7a; --text:#e8e8f0; --text2:#8888a8;
+  --fd:'Cormorant Garamond',serif;
+  --fb:'Outfit',sans-serif;
+  --fm:'JetBrains Mono',monospace;
+  --r:10px; --rsm:7px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:15px;}
+
+.app{display:grid;grid-template-columns:360px 1fr;height:100vh;}
+
+/* ══ LEFT ══════════════════════════════════════════════════ */
+.left{display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--surface);overflow:hidden;}
+.lhead{padding:1.4rem 1.8rem 1.1rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+.logo{display:flex;align-items:center;gap:.55rem;margin-bottom:1.1rem;}
+.logo-box{width:28px;height:28px;border:1.5px solid var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.62rem;color:var(--gold);font-weight:700;}
+.logo-name{font-family:var(--fd);font-size:1.25rem;font-weight:700;color:var(--gold2);}
+.epill{display:inline-flex;align-items:center;gap:.4rem;background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.22);color:#f87171;padding:.26rem .7rem;border-radius:20px;font-family:var(--fm);font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.75rem;}
+.edot{width:6px;height:6px;border-radius:50%;background:#f87171;animation:blink 1.3s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.lhead h1{font-family:var(--fd);font-size:1.9rem;font-weight:700;color:var(--gold2);line-height:1.15;}
+.lhead h1 em{font-style:italic;color:var(--gold);}
+.lhead p{color:var(--text2);font-size:.8rem;line-height:1.6;margin-top:.4rem;}
+
+.lbody{flex:1;padding:1.2rem 1.8rem;display:flex;flex-direction:column;gap:.75rem;overflow-y:auto;}
+.lbody::-webkit-scrollbar{width:3px;}
+.lbody::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* auth tabs */
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:.85rem;}
+.auth-tab{flex:1;padding:.52rem .5rem;font-family:var(--fm);font-size:.61rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.auth-tab:hover{color:var(--text2);}
+.auth-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+.field{margin-bottom:.62rem;}
+.field label{display:block;font-family:var(--fm);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.27rem;}
+.field input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-family:var(--fb);font-size:.88rem;padding:.52rem .78rem;outline:none;transition:border-color .2s;}
+.field input:focus{border-color:var(--gold);}
+.field input::placeholder{color:var(--muted);}
+
+.btn-gold{width:100%;background:var(--gold);color:#08080f;border:none;padding:.7rem;border-radius:var(--rsm);font-family:var(--fb);font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-gold:hover{background:var(--gold2);}
+.btn-gold:disabled{opacity:.45;cursor:not-allowed;}
+
+.msg{font-family:var(--fm);font-size:.63rem;padding:.4rem .68rem;border-radius:var(--rsm);display:none;}
+.msg.err{color:var(--red);background:var(--red-dim);border:1px solid rgba(248,113,113,.22);}
+.msg.ok{color:var(--green);background:var(--green-dim);border:1px solid rgba(74,222,128,.22);text-align:center;}
+
+.auth-switch{font-family:var(--fm);font-size:.61rem;color:var(--muted);text-align:center;margin-top:.55rem;}
+.auth-switch span{color:var(--gold);cursor:pointer;}
+.auth-switch span:hover{color:var(--gold2);}
+
+.divider{height:1px;background:var(--border);}
+
+/* logged state */
+.logged-state{display:none;flex-direction:column;gap:.58rem;}
+.lg-top{display:flex;align-items:center;gap:.75rem;}
+.lg-avatar{width:40px;height:40px;border-radius:50%;background:var(--gold-dim);border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.85rem;color:var(--gold);font-weight:700;flex-shrink:0;}
+.lg-name{font-family:var(--fd);font-size:1.15rem;color:var(--gold2);}
+.lg-email{font-family:var(--fm);font-size:.6rem;color:var(--muted);}
+.lg-verif{display:inline-flex;align-items:center;gap:.32rem;font-family:var(--fm);font-size:.56rem;background:var(--gold-dim);border:1px solid var(--border2);color:var(--gold);padding:.16rem .52rem;border-radius:10px;align-self:flex-start;}
+.lg-elos{display:flex;gap:.45rem;}
+.elo-chip{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:.36rem .6rem;text-align:center;}
+.elo-val{font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--gold);}
+.elo-lbl{font-family:var(--fm);font-size:.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.btn-logout{background:none;border:1px solid var(--border);color:var(--muted);font-family:var(--fm);font-size:.57rem;padding:.2rem .58rem;border-radius:var(--rsm);cursor:pointer;transition:all .15s;align-self:flex-start;}
+.btn-logout:hover{border-color:var(--red);color:var(--red);}
+
+.counter{display:flex;align-items:center;gap:.7rem;background:var(--gold-dim);border:1px solid var(--border2);border-radius:var(--rsm);padding:.52rem .82rem;}
+.counter-n{font-family:var(--fd);font-size:1.6rem;font-weight:700;color:var(--gold);}
+.counter-l{font-family:var(--fm);font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;line-height:1.45;}
+
+/* ══ RIGHT ═════════════════════════════════════════════════ */
+.right{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);}
+.tabs-bar{display:flex;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.tab{flex:1;padding:.7rem .5rem;font-family:var(--fm);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.tab:hover{color:var(--text2);}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.panel{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.panel.active{display:flex;}
+
+/* ── GAMES PANEL ───────────────────────────────────────── */
+.pbar{display:flex;align-items:center;gap:.72rem;padding:.7rem 1.4rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+.pbar-title{font-family:var(--fd);font-size:1.1rem;color:var(--gold2);margin-right:auto;}
+.pbar-sub{font-family:var(--fm);font-size:.58rem;color:var(--muted);}
+.upload-lbl{background:var(--gold-dim);border:1px solid var(--border2);color:var(--gold);font-family:var(--fm);font-size:.6rem;padding:.3rem .76rem;border-radius:var(--rsm);cursor:pointer;transition:all .2s;}
+.upload-lbl:hover{background:var(--gold);color:#08080f;}
+.upload-lbl.disabled{opacity:.4;cursor:not-allowed;pointer-events:none;}
+.btn-manual{background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-family:var(--fm);font-size:.6rem;padding:.3rem .76rem;border-radius:var(--rsm);cursor:pointer;transition:all .2s;}
+.btn-manual:hover{border-color:var(--border2);color:var(--text);}
+.btn-manual.disabled{opacity:.4;cursor:not-allowed;pointer-events:none;}
+
+/* lock wall */
+.lock-wall{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.65rem;text-align:center;padding:2rem;}
+.lw-icon{font-size:2.2rem;opacity:.22;}
+.lw-title{font-family:var(--fd);font-size:1.35rem;color:var(--gold2);}
+.lw-sub{font-family:var(--fm);font-size:.63rem;color:var(--muted);line-height:1.65;}
+.lw-btn{background:var(--gold);color:#08080f;border:none;padding:.6rem 1.6rem;border-radius:var(--rsm);font-family:var(--fb);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;margin-top:.3rem;}
+.lw-btn:hover{background:var(--gold2);}
+
+/* drop zone */
+.drop-zone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;border:1.5px dashed var(--border2);margin:1.1rem;border-radius:12px;cursor:pointer;transition:all .2s;}
+.drop-zone:hover,.drop-zone.over{border-color:var(--gold);background:var(--gold-dim);}
+.dz-icon{font-size:2rem;opacity:.27;}
+.dz-title{font-family:var(--fd);font-size:1.35rem;color:var(--gold2);}
+.dz-sub{font-family:var(--fm);font-size:.6rem;color:var(--muted);}
+.dz-sub span{color:var(--gold);}
+
+/* games wrap */
+.games-wrap{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.games-head{display:flex;align-items:center;gap:.58rem;padding:.5rem 1.4rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+.gbadge{font-family:var(--fm);font-size:.57rem;color:var(--gold);background:var(--gold-dim);border:1px solid var(--border2);padding:.13rem .5rem;border-radius:8px;}
+.saving-indicator{font-family:var(--fm);font-size:.57rem;color:var(--muted);display:none;}
+.saving-indicator.show{display:block;}
+.btn-clear{background:none;border:1px solid var(--border);color:var(--muted);font-family:var(--fm);font-size:.56rem;padding:.13rem .5rem;border-radius:var(--rsm);cursor:pointer;transition:all .15s;margin-left:auto;}
+.btn-clear:hover{border-color:var(--red);color:var(--red);}
+
+.games-list{flex:1;overflow-y:auto;}
+.games-list::-webkit-scrollbar{width:3px;}
+.games-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+.game-row{display:flex;align-items:center;gap:.68rem;padding:.54rem 1.4rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .13s;}
+.game-row:hover{background:rgba(201,168,76,.04);}
+.game-row:last-child{border-bottom:none;}
+.gr-res{font-family:var(--fm);font-size:.55rem;font-weight:700;padding:.12rem .36rem;border-radius:4px;flex-shrink:0;}
+.rw{background:rgba(74,222,128,.1);color:var(--green);}
+.rd{background:rgba(201,168,76,.1);color:var(--gold);}
+.rl{background:rgba(248,113,113,.1);color:var(--red);}
+.ru{background:var(--surface2);color:var(--muted);}
+.gr-info{flex:1;min-width:0;}
+.gr-vs{font-family:var(--fb);font-size:.82rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gr-op{font-family:var(--fm);font-size:.58rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gr-date{font-family:var(--fm);font-size:.57rem;color:var(--muted);flex-shrink:0;}
+.btn-send-sm{background:var(--gold);color:#08080f;border:none;font-family:var(--fb);font-size:.72rem;font-weight:600;padding:.32rem .85rem;border-radius:var(--rsm);cursor:pointer;transition:all .2s;flex-shrink:0;white-space:nowrap;box-shadow:0 2px 10px rgba(201,168,76,.3);}
+.btn-send-sm:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(201,168,76,.4);}
+.gr-arrow{font-size:.7rem;color:var(--muted);flex-shrink:0;transition:color .13s;}
+.game-row:hover .gr-arrow{color:var(--gold);}
+
+/* submit banner */
+.submit-banner{margin:.65rem 1.4rem 0;background:var(--gold-dim);border:1px solid var(--border2);border-radius:var(--rsm);padding:.62rem .95rem;display:none;flex-direction:column;gap:.38rem;flex-shrink:0;}
+.sb-title{font-family:var(--fm);font-size:.58rem;color:var(--gold);}
+.sb-game{font-family:var(--fb);font-size:.8rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-row{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;}
+.sb-select{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-family:var(--fm);font-size:.63rem;padding:.27rem .55rem;outline:none;cursor:pointer;}
+.sb-select:focus{border-color:var(--gold);}
+.btn-submit-game{background:var(--gold);color:#08080f;border:none;font-family:var(--fm);font-size:.63rem;font-weight:600;padding:.28rem .8rem;border-radius:var(--rsm);cursor:pointer;transition:all .2s;}
+.btn-submit-game:hover{background:var(--gold2);}
+.btn-submit-game:disabled{opacity:.45;cursor:not-allowed;}
+.btn-cancel-sb{background:none;border:none;color:var(--muted);font-family:var(--fm);font-size:.6rem;cursor:pointer;padding:.28rem .35rem;}
+.btn-cancel-sb:hover{color:var(--red);}
+
+/* ── VOTES PANEL ─────────────────────────────────────────── */
+.vote-wall{display:none;flex:1;align-items:center;justify-content:center;text-align:center;padding:2rem;flex-direction:column;gap:.6rem;}
+.vw-icon{font-size:2rem;opacity:.22;}
+.vw-title{font-family:var(--fd);font-size:1.3rem;color:var(--gold2);}
+.vw-sub{font-family:var(--fm);font-size:.62rem;color:var(--muted);line-height:1.6;}
+
+.vote-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.vote-filter{display:flex;align-items:center;gap:.42rem;padding:.62rem 1.4rem;border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap;}
+.vf-label{font-family:var(--fm);font-size:.57rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.vf-pill{background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-family:var(--fm);font-size:.59rem;padding:.22rem .6rem;border-radius:20px;cursor:pointer;transition:all .15s;}
+.vf-pill.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+.vote-list{flex:1;overflow-y:auto;padding:.85rem 1.4rem;display:flex;flex-direction:column;gap:.62rem;}
+.vote-list::-webkit-scrollbar{width:3px;}
+.vote-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+.vote-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.88rem 1.05rem;display:flex;align-items:center;gap:.85rem;transition:border-color .2s;}
+.vote-card:hover{border-color:var(--border2);}
+.vc-info{flex:1;min-width:0;}
+.vc-vs{font-family:var(--fb);font-size:.84rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vc-meta{font-family:var(--fm);font-size:.57rem;color:var(--muted);margin-top:.1rem;}
+.vc-tags{display:flex;gap:.32rem;margin-top:.28rem;flex-wrap:wrap;}
+.vc-tag{font-family:var(--fm);font-size:.54rem;padding:.08rem .3rem;border-radius:4px;}
+.tag-a{background:rgba(96,165,250,.1);color:var(--blue);border:1px solid rgba(96,165,250,.18);}
+.tag-b{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid var(--border2);}
+.tag-mejor{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.18);}
+.tag-peor{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.18);}
+.tag-jugador{color:var(--text2);}
+
+.vc-actions{display:flex;align-items:center;gap:.38rem;flex-shrink:0;}
+.btn-vsm{background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-family:var(--fm);font-size:.57rem;padding:.24rem .58rem;border-radius:var(--rsm);cursor:pointer;transition:all .15s;}
+.btn-vsm:hover{border-color:var(--border2);color:var(--text);}
+.btn-vote{font-family:var(--fm);font-size:.58rem;font-weight:600;padding:.24rem .62rem;border-radius:var(--rsm);cursor:pointer;border:1px solid;transition:all .2s;display:flex;align-items:center;gap:.28rem;}
+.bvm{background:var(--green-dim);border-color:rgba(74,222,128,.3);color:var(--green);}
+.bvm:hover{background:rgba(74,222,128,.2);}
+.bvm.voted{background:var(--green);color:#08080f;border-color:var(--green);}
+.bvp{background:var(--red-dim);border-color:rgba(248,113,113,.3);color:var(--red);}
+.bvp:hover{background:rgba(248,113,113,.2);}
+.bvp.voted{background:var(--red);color:#fff;border-color:var(--red);}
+
+.vote-empty{text-align:center;padding:3rem 1rem;}
+.ve-icon{font-size:1.8rem;opacity:.2;margin-bottom:.55rem;}
+.ve-title{font-family:var(--fd);font-size:1.2rem;color:var(--gold2);margin-bottom:.28rem;}
+.ve-sub{font-family:var(--fm);font-size:.62rem;color:var(--muted);}
+
+/* ══ BOARD OVERLAY ══════════════════════════════════════════ */
+.board-ov{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .22s;overflow:visible;}
+.board-ov.on{opacity:1;pointer-events:all;}
+.bov-head{display:flex;align-items:center;gap:1rem;padding:.76rem 1.8rem;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.bov-back{background:none;border:1px solid var(--border);color:var(--text2);font-family:var(--fm);font-size:.66rem;padding:.27rem .76rem;border-radius:var(--rsm);cursor:pointer;transition:all .2s;}
+.bov-back:hover{border-color:var(--border2);color:var(--text);}
+.bov-title{font-family:var(--fd);font-size:1.1rem;color:var(--gold2);}
+.bov-meta{font-family:var(--fm);font-size:.57rem;color:var(--muted);}
+.bov-badge{font-family:var(--fm);font-size:.6rem;font-weight:700;padding:.2rem .66rem;border-radius:20px;margin-left:auto;}
+.bbw{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.22);}
+.bbd{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid rgba(201,168,76,.22);}
+.bbl{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.22);}
+.bbu{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+.bov-body{display:flex;flex:1;overflow:hidden;}
+.bov-left{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.4rem 2rem;flex-shrink:0;gap:.3rem;}
+.bov-player{display:flex;align-items:center;gap:.58rem;width:100%;}
+.bov-av{width:26px;height:26px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.54rem;color:var(--muted);flex-shrink:0;}
+.bov-av.you{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+.bov-pname{font-family:var(--fb);font-size:.82rem;color:var(--text2);}
+.bov-pname.you{color:var(--gold2);}
+#board-container{width:min(470px,calc(100vh - 225px))!important;height:min(470px,calc(100vh - 225px))!important;border:1.5px solid var(--border2);border-radius:var(--rsm);box-shadow:0 10px 36px rgba(0,0,0,.5);}
+.bov-right{flex:1;display:flex;flex-direction:column;border-left:1px solid var(--border);padding:1rem;overflow:hidden;min-width:155px;max-width:245px;}
+.bov-moves-lbl{font-family:var(--fm);font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-bottom:.36rem;border-bottom:1px solid var(--border);margin-bottom:.36rem;}
+.bov-moves{flex:1;overflow-y:auto;}
+.bov-moves::-webkit-scrollbar{width:3px;}
+.bov-moves::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.mpair{display:flex;align-items:center;gap:.2rem;padding:.07rem 0;}
+.mnum{font-family:var(--fm);font-size:.55rem;color:var(--muted);width:1.45rem;flex-shrink:0;}
+.mbtn{background:none;border:none;color:var(--text2);font-family:var(--fm);font-size:.71rem;padding:.17rem .37rem;border-radius:4px;cursor:pointer;transition:all .12s;}
+.mbtn:hover{background:var(--gold-dim);color:var(--gold);}
+.mbtn.active{background:var(--gold-dim);color:var(--gold);border:1px solid var(--border2);}
+.bov-ctrl{display:flex;align-items:center;gap:.27rem;padding:.55rem 0 0;border-top:1px solid var(--border);margin-top:.3rem;}
+.ctrlbtn{background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-family:var(--fm);font-size:.64rem;width:27px;height:27px;border-radius:5px;cursor:pointer;transition:all .12s;display:flex;align-items:center;justify-content:center;}
+.ctrlbtn:hover{border-color:var(--gold);color:var(--gold);}
+.mind{font-family:var(--fm);font-size:.55rem;color:var(--muted);flex:1;text-align:center;}
+
+/* ══ MANUAL OVERLAY ═════════════════════════════════════════ */
+.manual-ov{position:fixed;inset:0;z-index:600;background:var(--bg);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .22s;overflow:visible;}
+.manual-ov.on{opacity:1;pointer-events:all;}
+.manual-head{display:flex;align-items:center;gap:1rem;padding:.76rem 1.8rem;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.manual-body{display:flex;flex:1;overflow:hidden;}
+.manual-left{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.3rem 2rem;flex-shrink:0;gap:.42rem;}
+.manual-lbl{font-family:var(--fm);font-size:.57rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;width:100%;}
+#manual-board{width:min(390px,calc(100vh - 245px))!important;height:min(390px,calc(100vh - 245px))!important;border:1.5px solid var(--border2);border-radius:var(--rsm);}
+.manual-ctrl{display:flex;gap:.42rem;align-items:center;}
+.btn-undo{background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-family:var(--fm);font-size:.62rem;padding:.28rem .7rem;border-radius:var(--rsm);cursor:pointer;transition:all .15s;}
+.btn-undo:hover{border-color:var(--border2);color:var(--text);}
+.btn-rst{background:none;border:1px solid rgba(248,113,113,.25);color:var(--red);font-family:var(--fm);font-size:.62rem;padding:.28rem .7rem;border-radius:var(--rsm);cursor:pointer;transition:all .15s;}
+.btn-rst:hover{background:var(--red-dim);}
+.manual-count{font-family:var(--fm);font-size:.57rem;color:var(--muted);}
+.manual-right{flex:1;display:flex;flex-direction:column;border-left:1px solid var(--border);padding:1.15rem 1.45rem;overflow-y:auto;gap:.78rem;}
+.manual-right::-webkit-scrollbar{width:3px;}
+.manual-right::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.mr-title{font-family:var(--fm);font-size:.57rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+.mr-field label{font-family:var(--fm);font-size:.55rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:.24rem;}
+.mr-field input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-family:var(--fb);font-size:.82rem;padding:.46rem .68rem;outline:none;transition:border-color .2s;margin-bottom:.52rem;}
+.mr-field input:focus{border-color:var(--gold);}
+.moves-preview{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:.55rem .75rem;font-family:var(--fm);font-size:.62rem;color:var(--text2);line-height:1.7;min-height:52px;max-height:105px;overflow-y:auto;word-break:break-all;}
+.btn-save-manual{width:100%;background:var(--gold);color:#08080f;border:none;padding:.68rem;border-radius:var(--rsm);font-family:var(--fb);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;margin-top:.18rem;}
+.btn-save-manual:hover{background:var(--gold2);}
+.mr-color-btn{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-family:var(--fm);font-size:.65rem;padding:.38rem .5rem;border-radius:var(--rsm);cursor:pointer;transition:all .2s;}
+.mr-color-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+
+/* ══ CANDIDATURAS SECTION (dentro de Mis Partidas) ═════════ */
+.cand-section{flex-shrink:0;border-top:1px solid var(--border);padding:.75rem 1.4rem;}
+.cand-header{display:flex;align-items:center;gap:.6rem;cursor:pointer;user-select:none;padding:.1rem 0;}
+.cand-title{font-family:var(--fm);font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+.cand-badge{font-family:var(--fm);font-size:.56rem;background:var(--gold-dim);border:1px solid var(--border2);color:var(--gold);padding:.1rem .42rem;border-radius:8px;}
+.cand-toggle{font-family:var(--fm);font-size:.6rem;color:var(--muted);margin-left:auto;transition:transform .2s;}
+.cand-toggle.open{transform:rotate(180deg);}
+.cand-list{display:none;margin-top:.65rem;display:flex;flex-direction:column;gap:.5rem;}
+.cand-list.open{display:flex;}
+.cand-card{display:flex;align-items:center;gap:.75rem;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:.6rem .85rem;}
+.cand-card:hover{border-color:var(--border2);}
+.cc-info{flex:1;min-width:0;}
+.cc-vs{font-family:var(--fb);font-size:.8rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cc-meta{font-family:var(--fm);font-size:.57rem;color:var(--muted);}
+.cc-tags{display:flex;gap:.3rem;margin-top:.22rem;}
+.cc-tag{font-family:var(--fm);font-size:.53rem;padding:.08rem .28rem;border-radius:3px;}
+.status-pending {background:rgba(250,200,80,.1); color:#f5c842;border:1px solid rgba(250,200,80,.25);}
+.status-accepted{background:rgba(74,222,128,.1); color:var(--green);border:1px solid rgba(74,222,128,.22);}
+.status-rejected{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.22);}
+.cc-view{background:none;border:1px solid var(--border);color:var(--muted);font-family:var(--fm);font-size:.56rem;padding:.18rem .52rem;border-radius:var(--rsm);cursor:pointer;transition:all .15s;flex-shrink:0;}
+.cc-view:hover{border-color:var(--border2);color:var(--text);}
+.cand-empty{font-family:var(--fm);font-size:.62rem;color:var(--muted);text-align:center;padding:.6rem 0;}
+
+/* ══ TORNEO CARD (panel izquierdo) ════════════════════════════ */
+.torneo-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:none;}
+.torneo-card.show{display:block;}
+
+/* Insignia del torneo */
+.torneo-badge-wrap{display:flex;align-items:center;gap:.75rem;padding:.75rem .9rem;background:linear-gradient(135deg,rgba(96,165,250,.08),rgba(201,168,76,.06));border-bottom:1px solid var(--border);}
+.torneo-badge-logo{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(96,165,250,.4);box-shadow:0 2px 10px rgba(96,165,250,.2);flex-shrink:0;}
+.torneo-badge-info{flex:1;min-width:0;}
+.torneo-badge-name{font-family:var(--fd);font-size:.95rem;color:var(--gold2);font-weight:700;line-height:1.2;}
+.torneo-badge-sub{font-family:var(--fm);font-size:.55rem;color:var(--muted);margin-top:.1rem;}
+.torneo-badge-grupo{font-family:var(--fm);font-size:.58rem;font-weight:700;padding:.15rem .45rem;border-radius:6px;display:inline-block;margin-top:.25rem;}
+.tg-a{background:rgba(96,165,250,.12);color:var(--blue);border:1px solid rgba(96,165,250,.22);}
+.tg-b{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid var(--border2);}
+.torneo-refresh{background:none;border:none;color:var(--muted);font-family:var(--fm);font-size:.75rem;cursor:pointer;padding:.2rem;transition:color .15s;flex-shrink:0;}
+.torneo-refresh:hover{color:var(--gold);}
+
+/* Stats */
+.torneo-stats{display:flex;gap:0;border-bottom:1px solid var(--border);}
+.ts-item{flex:1;text-align:center;padding:.55rem .3rem;border-right:1px solid var(--border);}
+.ts-item:last-child{border-right:none;}
+.ts-val{font-family:var(--fd);font-size:1.3rem;font-weight:700;color:var(--gold);}
+.ts-lbl{font-family:var(--fm);font-size:.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+
+/* Rondas */
+.torneo-rondas{padding:.5rem 0;}
+.tr-section-title{font-family:var(--fm);font-size:.55rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:.0 .9rem .35rem;display:block;}
+.tr-row{display:grid;grid-template-columns:1.6rem 1.2rem 1fr auto;align-items:center;gap:.4rem;padding:.35rem .9rem;border-bottom:1px solid var(--border);transition:background .13s;}
+.tr-row:last-child{border-bottom:none;}
+.tr-row:hover{background:rgba(201,168,76,.03);}
+.tr-ronda{font-family:var(--fm);font-size:.6rem;color:var(--muted);font-weight:700;}
+.tr-color{font-size:.72rem;text-align:center;}
+.tr-rival-wrap{min-width:0;}
+.tr-rival{font-family:var(--fb);font-size:.78rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
+.tr-rival-rtg{font-family:var(--fm);font-size:.56rem;color:var(--muted);}
+.tr-res{font-family:var(--fm);font-size:.65rem;font-weight:700;padding:.15rem .38rem;border-radius:4px;white-space:nowrap;text-align:center;}
+.tr-win{background:rgba(74,222,128,.12);color:var(--green);border:1px solid rgba(74,222,128,.2);}
+.tr-draw{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid var(--border2);}
+.tr-loss{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.2);}
+.tr-pending{background:var(--surface2);color:var(--blue);border:1px solid rgba(96,165,250,.2);}
+.tr-none{color:var(--muted);font-size:.6rem;}
+
+/* Próxima ronda highlight */
+.tr-row.tr-next{background:rgba(96,165,250,.05);border-left:2px solid var(--blue);}
+.tr-row.tr-next .tr-ronda{color:var(--blue);}
+
+.torneo-no-encontrado{padding:.85rem .9rem;font-family:var(--fm);font-size:.62rem;color:var(--muted);text-align:center;line-height:1.6;}
+.torneo-loading{padding:.75rem .9rem;font-family:var(--fm);font-size:.62rem;color:var(--muted);text-align:center;display:none;}
+
+/* ── Chessboard.js drag fix — pieza arrastrada visible ── */
+.board-container .cjs-drag-piece,
+.dragging-piece,
+.ui-draggable-dragging {
+  z-index: 9999 !important;
+  opacity: 1 !important;
+  display: block !important;
+}
+/* La pieza en el DOM global durante el drag */
+body > img[src*="chesspieces"] {
+  z-index: 9999 !important;
+  display: block !important;
+}
+</style>
+</head>
+<body>
+
+<script>
+  // ← Cambia esto por tu URL de ngrok antes de subir
+  const API = 'http://localhost:5000/api';
+  // Ruta al CSV de aperturas — ajusta si la sirves desde otro sitio
+  const OPENINGS_CSV = '../assets/data/openings.csv';
+</script>
+
+<div class="app">
+
+  <!-- ══ LEFT ════════════════════════════════════════════ -->
+  <div class="left">
+    <div class="lhead">
+      <div class="logo">
+        <div class="logo-box">P64</div>
+        <span class="logo-name">Profile64</span>
+      </div>
+      <div class="epill"><span class="edot"></span>Evento · Hoy</div>
+      <h1>Tu perfil.<br><em>Tu identidad.</em></h1>
+      <p>Inicia sesión o regístrate, sube tus partidas y vota las mejores del torneo.</p>
+    </div>
+
+    <div class="lbody">
+
+      <!-- Auth forms -->
+      <div id="auth-wrap">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="atab-login"    onclick="switchAuthTab('login')">Iniciar sesión</button>
+          <button class="auth-tab"        id="atab-register" onclick="switchAuthTab('register')">Registrarse</button>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="aform-login">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="l-email" placeholder="tu@email.com" onkeydown="if(event.key==='Enter')doLogin()">
+          </div>
+          <div class="field">
+            <label>Contraseña</label>
+            <input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+          </div>
+          <div id="l-err" class="msg err" style="margin-bottom:.55rem"></div>
+          <button class="btn-gold" id="btn-login" onclick="doLogin()">Iniciar sesión →</button>
+          <div class="auth-switch">¿No tienes cuenta? <span onclick="switchAuthTab('register')">Regístrate</span></div>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="aform-register" style="display:none">
+          <div class="field">
+            <label>Nombre</label>
+            <input type="text" id="r-nombre" placeholder="Tu nombre">
+          </div>
+          <div class="field">
+            <label>Apellido</label>
+            <input type="text" id="r-apellido" placeholder="Tu apellido">
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="r-email" placeholder="tu@email.com">
+          </div>
+          <div class="field">
+            <label>Contraseña</label>
+            <input type="password" id="r-pass" placeholder="Mínimo 8 caracteres" onkeydown="if(event.key==='Enter')doRegister()">
+          </div>
+          <div id="r-err" class="msg err" style="margin-bottom:.55rem"></div>
+          <div id="r-ok"  class="msg ok"  style="margin-bottom:.55rem"></div>
+          <button class="btn-gold" id="btn-reg" onclick="doRegister()">Crear cuenta →</button>
+          <div class="auth-switch">¿Ya tienes cuenta? <span onclick="switchAuthTab('login')">Inicia sesión</span></div>
+        </div>
+      </div>
+
+      <!-- Logged in -->
+      <div class="logged-state" id="logged-state">
+        <div class="lg-top">
+          <div class="lg-avatar" id="lg-avatar">?</div>
+          <div>
+            <div class="lg-name"  id="lg-name">—</div>
+            <div class="lg-email" id="lg-email">—</div>
+          </div>
+        </div>
+        <div class="lg-verif" id="lg-verif">—</div>
+        <div class="lg-elos" id="lg-elos"></div>
+        <button class="btn-logout" onclick="doLogout()">Cerrar sesión</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="counter">
+        <div class="counter-n" id="counter-n">—</div>
+        <div class="counter-l">jugadores registrados<br>en el evento</div>
+      </div>
+
+      <!-- Tarjeta del torneo -->
+      <div class="torneo-card" id="torneo-card">
+        <div class="torneo-loading" id="torneo-loading">Buscando en ChessResults…</div>
+        <div id="torneo-body">
+          <div class="torneo-no-encontrado" id="torneo-no-enc" style="display:none">
+            No inscrito en el torneo o datos aún no publicados.
+          </div>
+          <div id="torneo-encontrado" style="display:none">
+            <!-- Insignia -->
+            <div class="torneo-badge-wrap">
+              <img src="logo_torneo.png" alt="Open Semana Santa" class="torneo-badge-logo">
+              <div class="torneo-badge-info">
+                <div class="torneo-badge-name">Open Semana Santa</div>
+                <div class="torneo-badge-sub">San Vicente del Raspeig 2026</div>
+                <span class="torneo-badge-grupo" id="torneo-grupo-badge">—</span>
+              </div>
+              <button class="torneo-refresh" onclick="fetchTorneo()" title="Actualizar">↻</button>
+            </div>
+            <!-- Stats -->
+            <div class="torneo-stats">
+              <div class="ts-item"><div class="ts-val" id="ts-pts">—</div><div class="ts-lbl">Puntos</div></div>
+              <div class="ts-item"><div class="ts-val" id="ts-pos">—</div><div class="ts-lbl">Posición</div></div>
+              <div class="ts-item"><div class="ts-val" id="ts-rtg">—</div><div class="ts-lbl">Rating</div></div>
+              <div class="ts-item"><div class="ts-val" id="ts-cab">—</div><div class="ts-lbl">Nº salida</div></div>
+            </div>
+            <!-- Rondas -->
+            <div class="torneo-rondas" id="torneo-rondas-wrap" style="display:none">
+              <span class="tr-section-title">Rondas</span>
+              <div id="torneo-rondas-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT ════════════════════════════════════════════ -->
+  <div class="right">
+    <div class="tabs-bar">
+      <button class="tab active" id="tab-games" onclick="switchTab('games')">♟ Mis partidas</button>
+      <button class="tab"        id="tab-votes" onclick="switchTab('votes')">⭐ Votaciones</button>
+    </div>
+
+    <!-- MIS PARTIDAS -->
+    <div class="panel active" id="panel-games">
+      <div class="pbar">
+        <span class="pbar-title">Partidas</span>
+        <span class="pbar-sub" id="pbar-sub">Inicia sesión para guardar</span>
+        <button class="btn-manual disabled" id="btn-manual" onclick="openManual()">+ Tablero</button>
+        <label class="upload-lbl disabled" id="upload-lbl" for="pgn-file">↑ Cargar .pgn</label>
+        <input type="file" id="pgn-file" accept=".pgn,.txt" style="display:none" onchange="onFile(event)">
+      </div>
+
+      <!-- Lock wall — visible si no hay sesión -->
+      <div class="lock-wall" id="lock-wall">
+        <div class="lw-icon">♟</div>
+        <div class="lw-title">Inicia sesión para subir partidas</div>
+        <div class="lw-sub">Tus partidas quedan guardadas en tu perfil Profile64 y puedes verlas aquí siempre que quieras.</div>
+        <button class="lw-btn" onclick="switchAuthTab('login');document.getElementById('l-email').focus()">Iniciar sesión →</button>
+      </div>
+
+      <!-- Drop zone -->
+      <div class="drop-zone" id="drop-zone" style="display:none"
+        onclick="document.getElementById('pgn-file').click()"
+        ondragover="event.preventDefault();this.classList.add('over')"
+        ondragleave="this.classList.remove('over')"
+        ondrop="onDrop(event)">
+        <div class="dz-icon">♟</div>
+        <div class="dz-title">Arrastra tu .pgn aquí</div>
+        <div class="dz-sub">o haz clic · <span>se guarda en tu perfil</span></div>
+      </div>
+
+      <!-- Games list -->
+      <div class="games-wrap" id="games-wrap">
+        <div class="games-head">
+          <span class="gbadge" id="gbadge">0 partidas</span>
+          <span class="saving-indicator" id="saving-ind">Guardando…</span>
+          <button class="btn-clear" onclick="confirmClear()">Limpiar vista</button>
+        </div>
+        <div class="submit-banner" id="submit-banner">
+          <div class="sb-title">Enviar al torneo</div>
+          <div class="sb-game" id="sb-game-name">—</div>
+          <div class="sb-row">
+            <select class="sb-select" id="sb-cat">
+              <option value="">Categoría…</option>
+              <option value="A">Categoría A</option>
+              <option value="B">Categoría B</option>
+            </select>
+            <select class="sb-select" id="sb-tipo">
+              <option value="">Candidatura…</option>
+              <option value="mejor">Mejor partida</option>
+              <option value="peor">Peor partida</option>
+            </select>
+            <button class="btn-submit-game" id="btn-submit-game" onclick="submitGame()">Enviar →</button>
+            <button class="btn-cancel-sb" onclick="cancelSubmit()">✕</button>
+          </div>
+        </div>
+        <div class="games-list" id="games-list"></div>
+
+
+      </div>
+    </div>
+
+    <!-- VOTACIONES -->
+    <div class="panel" id="panel-votes">
+      <div class="vote-wall" id="vote-wall">
+        <div class="vw-icon">🔒</div>
+        <div class="vw-title">Inicia sesión para votar</div>
+        <div class="vw-sub">Solo los jugadores registrados pueden votar las partidas del torneo.</div>
+      </div>
+      <div class="vote-panel" id="vote-content" style="display:none;flex-direction:column;overflow:hidden;">
+
+        <!-- Mis candidaturas -->
+        <div class="cand-section" id="cand-section" style="display:none;flex-shrink:0;">
+          <div class="cand-header" onclick="toggleCandidaturas()">
+            <span class="cand-title">📤 Mis candidaturas</span>
+            <span class="cand-badge" id="cand-badge">0</span>
+            <span class="cand-toggle" id="cand-toggle">▲</span>
+          </div>
+          <div class="cand-list open" id="cand-list">
+            <div class="cand-empty">Aún no has enviado ninguna partida al premio.</div>
+          </div>
+        </div>
+
+        <!-- Votaciones públicas -->
+        <div style="flex-shrink:0;border-bottom:1px solid var(--border);">
+          <div class="vote-filter">
+            <span class="vf-label">Ver</span>
+            <button class="vf-pill active" onclick="setVF('all',this)">Todas</button>
+            <button class="vf-pill" onclick="setVF('A',this)">Cat. A</button>
+            <button class="vf-pill" onclick="setVF('B',this)">Cat. B</button>
+            <button class="vf-pill" onclick="setVF('mejor',this)">Mejor</button>
+            <button class="vf-pill" onclick="setVF('peor',this)">Peor</button>
+          </div>
+        </div>
+        <div class="vote-list" id="vote-list" style="flex:1;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOARD OVERLAY -->
+<div class="board-ov" id="board-ov">
+  <div class="bov-head">
+    <button class="bov-back" onclick="closeBoard()">← Volver</button>
+    <div>
+      <div class="bov-title" id="bov-title">—</div>
+      <div class="bov-meta"  id="bov-meta">—</div>
+    </div>
+    <div id="bov-badge" class="bov-badge bbu">—</div>
+    <button class="bov-back" onclick="closeBoard()" style="margin-left:.3rem">✕</button>
+  </div>
+  <div class="bov-body">
+    <div class="bov-left">
+      <div class="bov-player"><div class="bov-av" id="av-top">?</div><span class="bov-pname" id="nm-top">—</span></div>
+      <div id="board-container"></div>
+      <div class="bov-player"><div class="bov-av you" id="av-bot">?</div><span class="bov-pname you" id="nm-bot">—</span></div>
+    </div>
+    <div class="bov-right">
+      <div class="bov-moves-lbl">Movimientos</div>
+      <div class="bov-moves" id="bov-moves"></div>
+      <div class="bov-ctrl">
+        <button class="ctrlbtn" onclick="goFirst()">|◀</button>
+        <button class="ctrlbtn" onclick="goPrev()">◀</button>
+        <span class="mind" id="mind">Inicio</span>
+        <button class="ctrlbtn" onclick="goNext()">▶</button>
+        <button class="ctrlbtn" onclick="goLast()">▶|</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MANUAL OVERLAY -->
+<div class="manual-ov" id="manual-ov">
+  <div class="manual-head">
+    <button class="bov-back" onclick="closeManual()">← Volver</button>
+    <div class="bov-title">Introducir partida con tablero</div>
+  </div>
+  <div class="manual-body">
+    <div class="manual-left">
+      <div class="manual-lbl">Haz clic en las piezas para mover</div>
+      <div id="manual-board"></div>
+      <div class="manual-ctrl">
+        <button class="btn-undo" onclick="undoManual()">↩ Deshacer</button>
+        <button class="btn-rst" onclick="resetManual()">Reiniciar</button>
+        <span class="manual-count" id="manual-count">0 movimientos</span>
+      </div>
+    </div>
+    <div class="manual-right">
+      <div class="mr-title">¿Con qué color juegas?</div>
+      <div style="display:flex;gap:.5rem;margin-bottom:.85rem;margin-top:.3rem">
+        <button class="mr-color-btn active" id="mc-white" onclick="setManualColor(this,'white')">♔ Blancas</button>
+        <button class="mr-color-btn" id="mc-black" onclick="setManualColor(this,'black')">♚ Negras</button>
+      </div>
+      <div class="mr-title" style="margin-bottom:.3rem">Datos de la partida</div>
+      <div class="mr-field">
+        <label>Tu nombre <span style="color:var(--gold);font-size:.5rem">(de tu perfil)</span></label>
+        <input type="text" id="m-myname" readonly style="opacity:.55;cursor:not-allowed">
+        <label>Nombre del rival</label>
+        <input type="text" id="m-rival" placeholder="Apellido, Nombre o Nombre Apellido">
+        <label>Ronda</label>
+        <input type="text" id="m-round" placeholder="ej: 3, Final, Semifinal…">
+        <label>Fecha</label>
+        <input type="date" id="m-date">
+      </div>
+      <div class="mr-title">Movimientos</div>
+      <div class="moves-preview" id="m-preview">—</div>
+      <button class="btn-save-manual" onclick="saveManual()">Guardar partida →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════════════════════════
+//  ESTADO GLOBAL
+// ══════════════════════════════════════════════════════════
+let token       = localStorage.getItem('p64_ev_token') || null;
+let currentUser = JSON.parse(localStorage.getItem('p64_ev_user') || 'null');
+let games       = [];       // partidas en pantalla (mezcladas: BD + subidas nuevas)
+let selectedIdx = null;
+let voteFilter  = 'all';
+let voteData    = [];
+let myVotes     = JSON.parse(localStorage.getItem('p64_ev_votes') || '{}');
+
+// Aperturas CSV
+let openingsDB  = [];
+let openingsReady = false;
+
+// Board
+const CC=(typeof Chess==='function')?Chess:(Chess&&Chess.Chess?Chess.Chess:null);
+let bi=null,ci=null,bmoves=[],bpos=[],bidx=0;
+
+// Manual
+let manualBoard=null,manualChess=null,manualMoves=[];
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  fetchTotal();
+  loadOpeningsCSV();          // carga en paralelo, no bloquea
+  if(token && currentUser){
+    showLoggedIn();
+    fetchMyGames();
+  } else {
+    showAuthForms();
+  }
+});
+
+// ══════════════════════════════════════════════════════════
+//  APERTURAS — mismo algoritmo que Profile64
+// ══════════════════════════════════════════════════════════
+async function loadOpeningsCSV(){
+  try{
+    const res  = await fetch(OPENINGS_CSV);
+    const text = await res.text();
+    const lines= text.split('\n').slice(1);
+    for(const line of lines){
+      if(!line.trim()) continue;
+      const cols=parseCSVLine(line);
+      if(cols.length<3) continue;
+      const eco  = cols[0].trim();
+      const name = cols[1].trim();
+      const pgn  = cols[2].trim();
+      const moves= cleanDBMoves(pgn);
+      if(moves.length>0) openingsDB.push({eco,name,moves,count:moves.length});
+    }
+    openingsDB.sort((a,b)=>b.count-a.count);
+    openingsReady=true;
+  }catch(e){ console.warn('[Aperturas] No se pudo cargar el CSV:',e.message); }
+}
+function parseCSVLine(line){
+  const cols=[]; let cur='',inQ=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"'){inQ=!inQ;}
+    else if(ch===','&&!inQ){cols.push(cur);cur='';}
+    else{cur+=ch;}
+  }
+  cols.push(cur); return cols;
+}
+function cleanDBMoves(pgn){
+  return pgn.replace(/\d+\./g,'').replace(/\s+/g,' ').trim()
+    .split(' ').filter(m=>m.length>0);
+}
+function extractGameMoves(raw){
+  let b=raw.replace(/\[[^\]]*\]/g,'').replace(/\{[^}]*\}/g,'')
+    .replace(/\([^)]*\)/g,'').replace(/1-0|0-1|1\/2-1\/2|\*/g,'');
+  return b.replace(/\d+\./g,'').replace(/\s+/g,' ').trim()
+    .split(' ').filter(m=>m.length>0&&!/^\d+$/.test(m));
+}
+function detectOpening(raw){
+  if(!openingsReady||openingsDB.length===0) return null;
+  const gameMoves=extractGameMoves(raw);
+  if(!gameMoves.length) return null;
+  let best=null,maxM=0;
+  for(const op of openingsDB){
+    let m=0;
+    for(let i=0;i<Math.min(gameMoves.length,op.moves.length);i++){
+      if(gameMoves[i]===op.moves[i]) m++; else break;
+    }
+    if(m>maxM){maxM=m;best=op;}
+  }
+  return (best&&maxM>0)?{eco:best.eco,name:best.name}:null;
+}
+
+// ══════════════════════════════════════════════════════════
+//  COUNTER
+// ══════════════════════════════════════════════════════════
+async function fetchTotal(){
+  try{
+    const r=await fetch(API+'/evento/registro/total');
+    const d=await r.json();
+    animCounter(d.total||0);
+  }catch{ animCounter(Math.floor(Math.random()*20)+12); }
+}
+function animCounter(t){
+  const el=document.getElementById('counter-n');
+  let n=0;const s=Math.max(1,Math.ceil(t/35));
+  const iv=setInterval(()=>{n=Math.min(n+s,t);el.textContent=n;if(n>=t)clearInterval(iv);},25);
+}
+
+// ══════════════════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════════════════
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('atab-'+tab).classList.add('active');
+  document.getElementById('aform-login').style.display    = tab==='login'    ? 'block':'none';
+  document.getElementById('aform-register').style.display = tab==='register' ? 'block':'none';
+  ['l-err','r-err','r-ok'].forEach(id=>document.getElementById(id).style.display='none');
+}
+
+async function doLogin(){
+  const email=document.getElementById('l-email').value.trim();
+  const pass =document.getElementById('l-pass').value;
+  const err  =document.getElementById('l-err');
+  err.style.display='none';
+  if(!email||!pass){showMsg(err,'Rellena todos los campos.');return;}
+  const btn=document.getElementById('btn-login');
+  btn.disabled=true;btn.textContent='Entrando…';
+  try{
+    const r=await fetch(API+'/auth/login',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email,password:pass}),
+    });
+    const d=await r.json();
+    if(!r.ok){showMsg(err,d.message||'Email o contraseña incorrectos.');return;}
+    saveSession(d);
+    registerInEvento();
+    showLoggedIn();
+    fetchMyGames();
+  }catch{showMsg(err,'No se pudo conectar con el servidor.');}
+  finally{btn.disabled=false;btn.textContent='Iniciar sesión →';}
+}
+
+async function doRegister(){
+  const nombre  =document.getElementById('r-nombre').value.trim();
+  const apellido=document.getElementById('r-apellido').value.trim();
+  const email   =document.getElementById('r-email').value.trim();
+  const pass    =document.getElementById('r-pass').value;
+  const err=document.getElementById('r-err'),ok=document.getElementById('r-ok');
+  err.style.display='none';ok.style.display='none';
+  if(!nombre||!apellido||!email||!pass){showMsg(err,'Rellena todos los campos.');return;}
+  if(pass.length<8){showMsg(err,'La contraseña debe tener al menos 8 caracteres.');return;}
+  const btn=document.getElementById('btn-reg');
+  btn.disabled=true;btn.textContent='Creando cuenta…';
+  try{
+    const r=await fetch(API+'/auth/register',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({nombre,apellido,email,password:pass,verif:'online'}),
+    });
+    const d=await r.json();
+    if(!r.ok){showMsg(err,d.message||'Error al registrarse.');return;}
+    saveSession(d);
+    showMsg(ok,'¡Cuenta creada! Bienvenido al evento 🏆');
+    registerInEvento();
+    setTimeout(()=>{ showLoggedIn(); fetchMyGames(); },900);
+  }catch{showMsg(err,'No se pudo conectar con el servidor.');}
+  finally{btn.disabled=false;btn.textContent='Crear cuenta →';}
+}
+
+function saveSession(d){
+  token=d.token;
+  currentUser=d.user||d;
+  localStorage.setItem('p64_ev_token',token);
+  localStorage.setItem('p64_ev_user',JSON.stringify(currentUser));
+}
+
+function doLogout(){
+  token=null;currentUser=null;games=[];selectedIdx=null;
+  myCandidaturas=[];
+  localStorage.removeItem('p64_ev_token');
+  localStorage.removeItem('p64_ev_user');
+  showAuthForms();
+  document.getElementById('games-wrap').style.display='none';
+  document.getElementById('drop-zone').style.display='none';
+  document.getElementById('lock-wall').style.display='flex';
+  document.getElementById('submit-banner').style.display='none';
+  document.getElementById('torneo-card').classList.remove('show');
+  document.getElementById('cand-section').style.display='none';
+  updateVoteWall();
+}
+
+async function registerInEvento(){
+  if(!currentUser) return;
+  const nombre=(currentUser.nombre||'')+(currentUser.apellido?' '+currentUser.apellido:'');
+  const email=currentUser.email||'';
+  if(!nombre||!email) return;
+  try{
+    const r=await fetch(API+'/evento/registro',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({nombre,email}),
+    });
+    const d=await r.json();
+    if(d.total) document.getElementById('counter-n').textContent=d.total;
+  }catch{}
+}
+
+// ══════════════════════════════════════════════════════════
+//  UI STATES
+// ══════════════════════════════════════════════════════════
+function showAuthForms(){
+  document.getElementById('auth-wrap').style.display='block';
+  document.getElementById('logged-state').style.display='none';
+  // Botones desactivados
+  document.getElementById('btn-manual').classList.add('disabled');
+  document.getElementById('upload-lbl').classList.add('disabled');
+  document.getElementById('pbar-sub').textContent='Inicia sesión para guardar';
+  updateVoteWall();
+}
+function showLoggedIn(){
+  document.getElementById('auth-wrap').style.display='none';
+  document.getElementById('logged-state').style.display='flex';
+  document.getElementById('lock-wall').style.display='none';
+  document.getElementById('drop-zone').style.display='flex';
+  // Botones activos
+  document.getElementById('btn-manual').classList.remove('disabled');
+  document.getElementById('upload-lbl').classList.remove('disabled');
+  document.getElementById('pbar-sub').textContent='PGN · drag & drop · se guarda en tu perfil';
+  const u=currentUser;
+  const nombre=(u.nombre||'')+(u.apellido?' '+u.apellido:'');
+  const initials=nombre.trim().split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2);
+  document.getElementById('lg-avatar').textContent=initials||'?';
+  document.getElementById('lg-name').textContent=nombre||'—';
+  document.getElementById('lg-email').textContent=u.email||'—';
+  document.getElementById('lg-verif').textContent=u.verif==='fide'?'♛ Verificado FIDE':'♟ Jugador Online';
+  const elosEl=document.getElementById('lg-elos');elosEl.innerHTML='';
+  if(u.fide){
+    [['Std',u.fide.standard],['Rap',u.fide.rapid],['Blz',u.fide.blitz]].forEach(([l,v])=>{
+      if(v&&v!=='—') elosEl.innerHTML+=`<div class="elo-chip"><div class="elo-val">${v}</div><div class="elo-lbl">${l}</div></div>`;
+    });
+  }
+  updateVoteWall();
+  fetchTorneo();
+}
+function updateVoteWall(){
+  document.getElementById('vote-wall').style.display   = currentUser?'none':'flex';
+  document.getElementById('vote-content').style.display= currentUser?'flex':'none';
+  // Torneo card solo visible si hay sesión
+  if(!currentUser) document.getElementById('torneo-card').classList.remove('show');
+}
+function showMsg(el,msg){el.textContent=msg;el.style.display='block';}
+
+// ══════════════════════════════════════════════════════════
+//  FETCH PARTIDAS DEL USUARIO (desde BD)
+// ══════════════════════════════════════════════════════════
+async function fetchMyGames(){
+  if(!token) return;
+  try{
+    const r=await fetch(API+'/games',{headers:{Authorization:'Bearer '+token}});
+    if(!r.ok) return;
+    const d=await r.json();
+    // d puede ser array o { games: [] } según tu gameController
+    const list=Array.isArray(d)?d:(d.games||[]);
+    if(!list.length) return;
+    // Convertir formato BD → formato local
+    games=list.map(g=>({
+      _id:         g._id,
+      white:       g.white,
+      black:       g.black,
+      result:      g.result,
+      opening:     g.opening,
+      date:        g.date,
+      event:       g.event,
+      color:       g.color,
+      playerResult:g.playerResult,
+      raw:         g.raw,
+      fromDB:      true,
+    }));
+    showGamesList();
+    fetchMyCandidaturas();
+  }catch(e){ console.warn('[Games] Error cargando partidas:',e.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════════
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(tab==='votes'){ loadVotes(); if(currentUser) fetchMyCandidaturas(); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  PGN UPLOAD
+// ══════════════════════════════════════════════════════════
+function onFile(ev){
+  if(!currentUser){alert('Inicia sesión para subir partidas.');return;}
+  const f=ev.target.files[0];if(!f)return;readF(f);
+}
+function onDrop(ev){
+  ev.preventDefault();document.getElementById('drop-zone').classList.remove('over');
+  if(!currentUser){alert('Inicia sesión para subir partidas.');return;}
+  const f=ev.dataTransfer.files[0];if(!f)return;readF(f);
+}
+function readF(f){const r=new FileReader();r.onload=e=>loadText(e.target.result);r.readAsText(f,'UTF-8');}
+
+function parsePGN(text){
+  const out=[];
+  for(const chunk of text.split(/(?=\[Event\s)/)){
+    const t=chunk.trim();if(!t||!t.includes('['))continue;
+    const h={};for(const m of t.matchAll(/\[(\w+)\s+"([^"]*)"\]/g))h[m[1]]=m[2];
+    if(!h.Result)continue;
+    const dateRaw=(h.Date||h.UTCDate||'?.?.?');
+    const ym=dateRaw.match(/^(\d{4})/);
+    const year=ym?ym[1]:'?';
+    const dr=dateRaw.replace(/\?/g,'').replace(/\./g,'-').replace(/-+$/,'').trim();
+    // Detección de apertura: CSV primero, luego tags PGN
+    let opening='';
+    const detected=detectOpening(t);
+    if(detected){
+      opening=`${detected.eco} - ${detected.name}`;
+    } else if(h.Opening&&h.Opening.length>4&&!/^[A-E]\d\d$/.test(h.Opening)){
+      opening=h.ECO?`${h.ECO} - ${h.Opening}`:h.Opening;
+    } else if(h.ECO&&h.Opening){
+      opening=`${h.ECO} - ${h.Opening}`;
+    } else if(h.ECO){
+      opening=h.ECO;
+    }
+    if(!opening) opening='Desconocida';
+    if(opening.length>60) opening=opening.substring(0,60)+'…';
+    out.push({
+      white:h.White||'?',black:h.Black||'?',result:h.Result,
+      opening,date:dr||'—',year,event:h.Event||'—',raw:t,fromDB:false,
+    });
+  }
+  return out;
+}
+
+// ── Normaliza una cadena: minúsculas, sin tildes, sin puntuación extra
+function norm(s){
+  return String(s||'').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9\s]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+
+// ── Genera todas las variantes de nombre para buscar en el PGN
+// Soporta: "Nombre Apellido", "Apellido, Nombre", "Apellido Nombre"
+function nameVariants(u){
+  const nombre  = norm(u.nombre  || '');
+  const apellido= norm(u.apellido|| '');
+  const variants= new Set();
+  if(nombre && apellido){
+    variants.add(nombre+' '+apellido);     // Carlos Garcia
+    variants.add(apellido+' '+nombre);     // Garcia Carlos
+    variants.add(apellido+','+nombre);     // Garcia,Carlos
+    variants.add(apellido+', '+nombre);    // Garcia, Carlos
+    // Solo apellido (frecuente en PGNs de torneo)
+    variants.add(apellido);
+    // Solo nombre (menos fiable, se usa como último recurso)
+    variants.add(nombre);
+  } else {
+    const v = nombre || apellido;
+    if(v) variants.add(v);
+  }
+  return [...variants].filter(v=>v.length>2);
+}
+
+// ── Comprueba si un campo de jugador del PGN corresponde al usuario
+function matchesUser(playerField, u){
+  const pn = norm(playerField);
+  if(!pn || pn==='?') return false;
+  const variants = nameVariants(u);
+  for(const v of variants){
+    // Coincidencia exacta o como subcadena completa de palabra
+    if(pn===v) return true;
+    // Todos los tokens del nombre aparecen en el campo
+    const tokens = v.split(' ').filter(t=>t.length>2);
+    if(tokens.length>=2 && tokens.every(t=>pn.includes(t))) return true;
+  }
+  return false;
+}
+
+// ── Determina color y resultado del jugador con detección robusta
+function processGame(g){
+  const u=currentUser;
+  if(!u) return {...g,color:'unknown',playerResult:'unknown'};
+  let color='unknown';
+  if(matchesUser(g.white,u))      color='white';
+  else if(matchesUser(g.black,u)) color='black';
+  let playerResult='unknown';
+  if(g.result==='1/2-1/2')      playerResult='draw';
+  else if(g.result==='*')        playerResult='unknown';
+  else if(color==='white')       playerResult=g.result==='1-0'?'win':'loss';
+  else if(color==='black')       playerResult=g.result==='0-1'?'win':'loss';
+  return {...g,color,playerResult};
+}
+
+async function loadText(text){
+  const parsed=parsePGN(text);
+  if(!parsed.length){alert('No se encontraron partidas válidas.');return;}
+  const processed=parsed.map(g=>processGame(g));
+  games=[...processed,...games];  // nuevas arriba
+  showGamesList();
+  // Guardar en BD
+  await saveGamesToDB(processed);
+  document.getElementById('pgn-file').value='';
+}
+
+async function saveGamesToDB(list){
+  if(!token||!list.length) return;
+  const ind=document.getElementById('saving-ind');
+  ind.textContent='Guardando…';ind.classList.add('show');
+  try{
+    const r=await fetch(API+'/games',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify({games:list}),
+    });
+    const d=await r.json();
+    if(r.ok){
+      ind.textContent='✓ Guardado';
+      // Actualizar _id si el backend los devuelve
+      if(d.games&&Array.isArray(d.games)){
+        d.games.forEach((saved,i)=>{ if(list[i]) list[i]._id=saved._id; });
+      }
+      setTimeout(()=>ind.classList.remove('show'),2000);
+    } else {
+      ind.textContent='Error al guardar';
+      setTimeout(()=>ind.classList.remove('show'),3000);
+    }
+  }catch{
+    ind.textContent='Error de conexión';
+    setTimeout(()=>ind.classList.remove('show'),3000);
+  }
+}
+
+function showGamesList(){
+  document.getElementById('drop-zone').style.display='none';
+  document.getElementById('games-wrap').style.display='flex';
+  renderGames();
+}
+
+function confirmClear(){
+  if(!confirm('¿Limpiar la lista? Tus partidas siguen guardadas en tu perfil Profile64.')) return;
+  games=[];selectedIdx=null;
+  document.getElementById('games-list').innerHTML='';
+  document.getElementById('games-wrap').style.display='none';
+  document.getElementById('submit-banner').style.display='none';
+  document.getElementById('drop-zone').style.display='flex';
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderGames(){
+  const list=document.getElementById('games-list');list.innerHTML='';
+  const rc={'1-0':['rw','1–0'],'0-1':['rl','0–1'],'1/2-1/2':['rd','½–½']};
+  games.forEach((g,i)=>{
+    const[cls,lbl]=rc[g.result]||['ru',g.result||'?'];
+    const row=document.createElement('div');row.className='game-row';
+    row.innerHTML=`
+      <span class="gr-res ${cls}">${lbl}</span>
+      <div class="gr-info">
+        <div class="gr-vs">${esc(g.white)} vs ${esc(g.black)}</div>
+        <div class="gr-op">${esc(g.opening)}</div>
+      </div>
+      <span class="gr-date">${esc(g.date)}</span>
+      <button class="btn-send-sm" onclick="event.stopPropagation();selectForSubmit(${i})" title="Enviar al torneo">📤</button>
+      <span class="gr-arrow">▶</span>
+    `;
+    row.onclick=()=>openBoardLocal(i);
+    list.appendChild(row);
+  });
+  document.getElementById('gbadge').textContent=games.length+' partida'+(games.length!==1?'s':'');
+}
+
+// ══════════════════════════════════════════════════════════
+//  SUBMIT GAME AL EVENTO
+// ══════════════════════════════════════════════════════════
+function selectForSubmit(i){
+  if(!currentUser){alert('Inicia sesión para enviar partidas al evento.');return;}
+  selectedIdx=i;
+  const g=games[i];
+  document.getElementById('sb-game-name').textContent=g.white+' vs '+g.black;
+  document.getElementById('sb-cat').value='';
+  document.getElementById('sb-tipo').value='';
+  document.getElementById('submit-banner').style.display='flex';
+}
+function cancelSubmit(){selectedIdx=null;document.getElementById('submit-banner').style.display='none';}
+
+async function submitGame(){
+  if(selectedIdx===null||!currentUser)return;
+  const cat =document.getElementById('sb-cat').value;
+  const tipo=document.getElementById('sb-tipo').value;
+  if(!cat){alert('Elige la categoría.');return;}
+  if(!tipo){alert('Elige si es mejor o peor partida.');return;}
+  const g=games[selectedIdx];
+  const btn=document.getElementById('btn-submit-game');
+  btn.disabled=true;btn.textContent='Enviando…';
+  try{
+    const nombre=(currentUser.nombre||'')+(currentUser.apellido?' '+currentUser.apellido:'');
+    const r=await fetch(API+'/evento/partida',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify({
+        emailJugador:currentUser.email,nombreJugador:nombre,
+        pgn:g.raw,blancas:g.white,negras:g.black,
+        apertura:g.opening,fecha:g.date,evento:g.event,
+        categoria:cat,candidatura:tipo,
+      }),
+    });
+    const d=await r.json();
+    if(!r.ok){alert(d.message||'Error al enviar.');return;}
+    alert('✅ Partida enviada. El organizador la revisará y la activará para votación.');
+    cancelSubmit();
+    fetchMyCandidaturas();
+  }catch{alert('No se pudo conectar con el servidor.');}
+  finally{btn.disabled=false;btn.textContent='Enviar →';}
+}
+
+// ══════════════════════════════════════════════════════════
+//  BOARD VIEWER
+// ══════════════════════════════════════════════════════════
+function openBoardLocal(i){
+  const g=games[i];if(!g)return;
+  openBoardPGN(g.raw,g.white,g.black,g.event,g.date,g.result);
+}
+function openBoardPGN(pgn,white,black,evento,fecha,result){
+  if(!CC)return;
+  ci=new CC();
+  if(!ci.load_pgn(pgn)){alert('No se pudo cargar el PGN.');return;}
+  const hist=ci.history({verbose:true});
+  bmoves=ci.history();bpos=[];
+  const tmp=new CC();bpos.push(tmp.fen());
+  for(const m of hist){tmp.move(m);bpos.push(tmp.fen());}
+  bidx=0;
+  document.getElementById('bov-title').textContent=(white||'?')+' vs '+(black||'?');
+  document.getElementById('bov-meta').textContent=[evento,fecha].filter(v=>v&&v!=='—').join(' · ');
+  const badge=document.getElementById('bov-badge');
+  const bm={'1-0':['bbw','1–0'],'0-1':['bbl','0–1'],'1/2-1/2':['bbd','½–½']};
+  const[bc,bt]=bm[result]||['bbu',result||'?'];
+  badge.className='bov-badge '+bc;badge.textContent=bt;
+  document.getElementById('nm-top').textContent=black||'?';
+  document.getElementById('av-top').textContent=(black||'?')[0]?.toUpperCase()||'?';
+  document.getElementById('nm-bot').textContent=white||'?';
+  document.getElementById('av-bot').textContent=(white||'?')[0]?.toUpperCase()||'?';
+  renderMovesBoard();
+  if(bi)bi.destroy();
+  bi=Chessboard('board-container',{position:'start',orientation:'white',
+    pieceTheme:'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',draggable:false});
+  document.getElementById('board-ov').classList.add('on');
+  document.addEventListener('keydown',kbH);
+  goTo(0);
+}
+function closeBoard(){
+  document.getElementById('board-ov').classList.remove('on');
+  document.removeEventListener('keydown',kbH);
+  if(bi){bi.destroy();bi=null;}
+}
+function renderMovesBoard(){
+  const wrap=document.getElementById('bov-moves');wrap.innerHTML='';
+  for(let i=0;i<bmoves.length;i+=2){
+    const p=document.createElement('div');p.className='mpair';
+    const n=document.createElement('span');n.className='mnum';n.textContent=(i/2+1)+'.';p.appendChild(n);
+    const wb=document.createElement('button');wb.className='mbtn';wb.id='mv'+(i+1);wb.textContent=bmoves[i];wb.onclick=()=>goTo(i+1);p.appendChild(wb);
+    if(bmoves[i+1]){const bb=document.createElement('button');bb.className='mbtn';bb.id='mv'+(i+2);bb.textContent=bmoves[i+1];bb.onclick=()=>goTo(i+2);p.appendChild(bb);}
+    wrap.appendChild(p);
+  }
+}
+function goTo(n){
+  n=Math.max(0,Math.min(n,bmoves.length));bidx=n;
+  if(bi&&bpos[n])bi.position(bpos[n],false);
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('active'));
+  if(n>0){const b=document.getElementById('mv'+n);if(b){b.classList.add('active');b.scrollIntoView({block:'nearest'});}}
+  document.getElementById('mind').textContent=n===0?'Inicio':n===bmoves.length?'Final':'Jugada '+n;
+}
+function goFirst(){goTo(0);}function goPrev(){goTo(bidx-1);}function goNext(){goTo(bidx+1);}function goLast(){goTo(bmoves.length);}
+function kbH(e){
+  if(e.key==='ArrowLeft'){e.preventDefault();goPrev();}
+  if(e.key==='ArrowRight'){e.preventDefault();goNext();}
+  if(e.key==='Escape')closeBoard();
+}
+window.addEventListener('resize',()=>{if(bi)bi.resize();if(manualBoard)manualBoard.resize();});
+
+// ══════════════════════════════════════════════════════════
+//  MANUAL ENTRY
+// ══════════════════════════════════════════════════════════
+let manualColor='white';
+function setManualColor(btn,color){
+  manualColor=color;
+  document.querySelectorAll('.mr-color-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(manualBoard) manualBoard.orientation(color);
+}
+function openManual(){
+  if(!currentUser){alert('Inicia sesión para añadir partidas.');return;}
+  manualMoves=[];manualChess=new CC();manualColor='white';
+  document.getElementById('m-preview').textContent='—';
+  document.getElementById('manual-count').textContent='0 movimientos';
+  const myName=(currentUser.apellido?currentUser.apellido+', ':'')+currentUser.nombre;
+  document.getElementById('m-myname').value=myName||'';
+  ['m-rival','m-round','m-date'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('mc-white').classList.add('active');
+  document.getElementById('mc-black').classList.remove('active');
+  if(manualBoard)manualBoard.destroy();
+  manualBoard=Chessboard('manual-board',{
+    position:'start',draggable:true,
+    pieceTheme:'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',
+    onDragStart:(src,piece)=>{
+      if(manualChess.game_over())return false;
+      if(manualChess.turn()==='w'&&piece.search(/^b/)!==-1)return false;
+      if(manualChess.turn()==='b'&&piece.search(/^w/)!==-1)return false;
+    },
+    onDrop:(src,tgt)=>{
+      const move=manualChess.move({from:src,to:tgt,promotion:'q'});
+      if(!move)return'snapback';
+      manualMoves.push(move.san);updateManualPreview();
+    },
+    onSnapEnd:()=>{manualBoard.position(manualChess.fen());},
+  });
+  document.getElementById('manual-ov').classList.add('on');
+}
+function closeManual(){document.getElementById('manual-ov').classList.remove('on');}
+function undoManual(){
+  if(!manualMoves.length)return;
+  manualChess.undo();manualMoves.pop();
+  manualBoard.position(manualChess.fen());updateManualPreview();
+}
+function resetManual(){
+  manualChess=new CC();manualMoves=[];
+  manualBoard.start();updateManualPreview();
+}
+function updateManualPreview(){
+  const pre=document.getElementById('m-preview');
+  if(!manualMoves.length){pre.textContent='—';document.getElementById('manual-count').textContent='0 movimientos';return;}
+  let txt='';for(let i=0;i<manualMoves.length;i++){if(i%2===0)txt+=(i/2+1)+'. ';txt+=manualMoves[i]+' ';}
+  pre.textContent=txt.trim();
+  document.getElementById('manual-count').textContent=manualMoves.length+' movimientos';
+}
+async function saveManual(){
+  if(!manualMoves.length){alert('Introduce al menos un movimiento.');return;}
+  const myName = document.getElementById('m-myname').value.trim();
+  const rival  = document.getElementById('m-rival').value.trim();
+  const round  = document.getElementById('m-round').value.trim();
+  const fecha  = document.getElementById('m-date').value||'—';
+  if(!rival){alert('Introduce el nombre del rival.');return;}
+  // Asignar blancas/negras según color elegido
+  const white = manualColor==='white' ? myName : rival;
+  const black = manualColor==='black' ? myName : rival;
+  const roundTag = round ? `[Round "${round}"]\n` : '';
+  const evento = 'Torneo evento Profile64';
+  let pgn=`[Event "${evento}"]\n[White "${white}"]\n[Black "${black}"]\n${roundTag}[Date "${fecha}"]\n[Result "*"]\n\n`;
+  for(let i=0;i<manualMoves.length;i++){if(i%2===0)pgn+=(i/2+1)+'. ';pgn+=manualMoves[i]+' ';}pgn+='*';
+  const detected=detectOpening(pgn);
+  let opening='Desconocida';
+  if(detected) opening=`${detected.eco} - ${detected.name}`;
+  const g=processGame({white,black,result:'*',opening,date:fecha,year:fecha.slice(0,4)||'?',event:evento,raw:pgn,fromDB:false});
+  games=[g,...games];
+  showGamesList();
+  closeManual();
+  await saveGamesToDB([g]);
+}
+
+// ══════════════════════════════════════════════════════════
+//  VOTACIONES
+// ══════════════════════════════════════════════════════════
+function setVF(f,btn){
+  voteFilter=f;
+  document.querySelectorAll('.vf-pill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');renderVotes();
+}
+async function loadVotes(){
+  if(!currentUser)return;
+  try{
+    const r=await fetch(API+'/evento/partidas');
+    const d=await r.json();
+    voteData=d.partidas||[];renderVotes();
+  }catch{
+    document.getElementById('vote-list').innerHTML=`<div class="vote-empty"><div class="ve-icon">⚠</div><div class="ve-title">Sin conexión</div><div class="ve-sub">No se pudo cargar la lista de partidas.</div></div>`;
+  }
+}
+function renderVotes(){
+  const list=document.getElementById('vote-list');
+  let f=voteData;
+  if(voteFilter==='A')     f=voteData.filter(p=>p.categoria==='A');
+  else if(voteFilter==='B') f=voteData.filter(p=>p.categoria==='B');
+  else if(voteFilter==='mejor') f=voteData.filter(p=>p.candidatura==='mejor');
+  else if(voteFilter==='peor')  f=voteData.filter(p=>p.candidatura==='peor');
+  if(!f.length){
+    list.innerHTML=`<div class="vote-empty"><div class="ve-icon">♟</div><div class="ve-title">Sin partidas todavía</div><div class="ve-sub">Las partidas aparecerán cuando el organizador las active.</div></div>`;
+    return;
+  }
+  list.innerHTML='';
+  f.forEach(p=>{
+    const vm=myVotes[`cat${p.categoria}_mejor`]===p._id;
+    const vp=myVotes[`cat${p.categoria}_peor`]===p._id;
+    const card=document.createElement('div');card.className='vote-card';
+    card.innerHTML=`
+      <div class="vc-info">
+        <div class="vc-vs">${esc(p.blancas)} vs ${esc(p.negras)}</div>
+        <div class="vc-meta">${esc(p.apertura)}</div>
+        <div class="vc-tags">
+          <span class="vc-tag ${p.categoria==='A'?'tag-a':'tag-b'}">Cat. ${p.categoria}</span>
+          <span class="vc-tag ${p.candidatura==='mejor'?'tag-mejor':'tag-peor'}">${p.candidatura==='mejor'?'Mejor':'Peor'}</span>
+          <span class="vc-tag tag-jugador">por ${esc(p.nombreJugador)}</span>
+        </div>
+      </div>
+      <div class="vc-actions">
+        <button class="btn-vsm" onclick="viewVoteGame('${p._id}')">Ver ▶</button>
+        <button class="btn-vote bvm ${vm?'voted':''}" onclick="doVote('${p._id}','mejor','${p.categoria}','${p.candidatura}')">👍 ${p.totalMejor||0}</button>
+        <button class="btn-vote bvp ${vp?'voted':''}" onclick="doVote('${p._id}','peor','${p.categoria}','${p.candidatura}')">👎 ${p.totalPeor||0}</button>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+async function doVote(partidaId,tipo,categoria,candidatura){
+  if(!currentUser){alert('Inicia sesión para votar.');return;}
+  try{
+    const r=await fetch(API+'/evento/voto',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify({email:currentUser.email,partidaId,tipo}),
+    });
+    const d=await r.json();
+    if(!r.ok){alert(d.message||'Error al votar.');return;}
+    myVotes[`cat${categoria}_${candidatura}`]=partidaId;
+    localStorage.setItem('p64_ev_votes',JSON.stringify(myVotes));
+    const p=voteData.find(x=>x._id===partidaId);
+    if(p){p.totalMejor=d.totalMejor;p.totalPeor=d.totalPeor;}
+    renderVotes();
+  }catch{alert('No se pudo conectar con el servidor.');}
+}
+async function viewVoteGame(partidaId){
+  try{
+    const r=await fetch(API+'/evento/partidas/'+partidaId+'/pgn');
+    const d=await r.json();
+    if(!r.ok){alert('No se pudo cargar la partida.');return;}
+    const p=voteData.find(x=>x._id===partidaId)||{};
+    openBoardPGN(d.pgn,p.blancas,p.negras,p.evento||'—',p.fecha||'—','*');
+  }catch{alert('No se pudo cargar la partida.');}
+}
+
+// ══════════════════════════════════════════════════════════
+//  MIS CANDIDATURAS
+// ══════════════════════════════════════════════════════════
+let myCandidaturas = [];
+
+async function fetchMyCandidaturas(){
+  if(!token||!currentUser) return;
+  try{
+    const r=await fetch(API+'/evento/mis-candidaturas',{
+      headers:{Authorization:'Bearer '+token},
+    });
+    if(!r.ok) return;
+    const d=await r.json();
+    myCandidaturas=d.partidas||[];
+    renderCandidaturas();
+  }catch(e){ console.warn('[Candidaturas]',e.message); }
+}
+
+function renderCandidaturas(){
+  const section=document.getElementById('cand-section');
+  const list   =document.getElementById('cand-list');
+  const badge  =document.getElementById('cand-badge');
+  section.style.display='block';
+  badge.textContent=myCandidaturas.length;
+  list.innerHTML='';
+  if(!myCandidaturas.length){
+    list.innerHTML='<div class="cand-empty">Aún no has enviado ninguna partida al premio.</div>';
+    return;
+  }
+  const statusMap={
+    pending:  ['status-pending','⏳ En revisión'],
+    accepted: ['status-accepted','✓ Aceptada'],
+    rejected: ['status-rejected','✗ Rechazada'],
+  };
+  myCandidaturas.forEach(p=>{
+    const sk=p.rechazada?'rejected':(p.activa?'accepted':'pending');
+    const[sCls,sLabel]=statusMap[sk]||statusMap.pending;
+    const card=document.createElement('div');card.className='cand-card';
+    card.innerHTML=`
+      <div class="cc-info">
+        <div class="cc-vs">${esc(p.blancas)} vs ${esc(p.negras)}</div>
+        <div class="cc-meta">${esc(p.apertura)}</div>
+        <div class="cc-tags">
+          <span class="cc-tag ${p.categoria==='A'?'tag-a':'tag-b'}">Cat. ${p.categoria}</span>
+          <span class="cc-tag ${p.candidatura==='mejor'?'tag-mejor':'tag-peor'}">${p.candidatura==='mejor'?'Mejor':'Peor'}</span>
+          <span class="cc-tag ${sCls}">${sLabel}</span>
+        </div>
+      </div>
+      <button class="cc-view" onclick="viewCandGame('${p._id}')">Ver ▶</button>
+    `;
+    list.appendChild(card);
+  });
+}
+
+async function viewCandGame(id){
+  try{
+    const r=await fetch(API+'/evento/partidas/'+id+'/pgn');
+    const d=await r.json();
+    if(!r.ok){alert('No se pudo cargar la partida.');return;}
+    const p=myCandidaturas.find(x=>x._id===id)||{};
+    openBoardPGN(d.pgn,p.blancas,p.negras,'Torneo evento',p.fecha||'—','*');
+  }catch{alert('No se pudo cargar la partida.');}
+}
+
+function toggleCandidaturas(){
+  const list=document.getElementById('cand-list');
+  const tog=document.getElementById('cand-toggle');
+  const open=list.classList.contains('open');
+  list.classList.toggle('open',!open);
+  tog.classList.toggle('open',!open);
+}
+
+// ══════════════════════════════════════════════════════════
+//  TORNEO — ChessResults live lookup
+// ══════════════════════════════════════════════════════════
+async function fetchTorneo(){
+  if(!token||!currentUser) return;
+  const card=document.getElementById('torneo-card');
+  const loading=document.getElementById('torneo-loading');
+  const noEnc=document.getElementById('torneo-no-enc');
+  const enc=document.getElementById('torneo-encontrado');
+  card.classList.add('show');
+  loading.style.display='block';
+  noEnc.style.display='none';
+  enc.style.display='none';
+  try{
+    const r=await fetch(API+'/evento/torneo',{headers:{Authorization:'Bearer '+token}});
+    const d=await r.json();
+    loading.style.display='none';
+    if(!r.ok||!d.encontrado){
+      noEnc.style.display='block';
+      noEnc.textContent=d.mensaje||'No inscrito en el torneo o datos aún no publicados.';
+      return;
+    }
+    // Badge de grupo
+    const badge=document.getElementById('torneo-grupo-badge');
+    badge.textContent=d.nombreGrupo||('Grupo '+d.grupo);
+    badge.className='torneo-badge-grupo '+(d.grupo==='A'?'tg-a':'tg-b');
+    // Stats
+    document.getElementById('ts-pts').textContent=d.puntos||'0';
+    document.getElementById('ts-pos').textContent=d.posicion||'—';
+    document.getElementById('ts-rtg').textContent=d.rating||'—';
+    document.getElementById('ts-cab').textContent=d.cabeza||'—';
+    // Rondas
+    const rondasWrap=document.getElementById('torneo-rondas-wrap');
+    const rondasList=document.getElementById('torneo-rondas-list');
+    if(d.rondas&&d.rondas.length>0){
+      rondasWrap.style.display='block';
+      rondasList.innerHTML='';
+      const totalJugadas=d.rondas.filter(r=>r.resultado&&r.resultado!=='pendiente'&&r.resultado!=='—').length;
+      d.rondas.forEach(ronda=>{
+        const res=ronda.resultado||'';
+        let resCls='tr-none',resLabel='—',esNext=false;
+        if(res==='1'||res==='1.0'||res==='1'){resCls='tr-win';resLabel='Victoria';}
+        else if(res==='0'||res==='0.0'||res==='0'){resCls='tr-loss';resLabel='Derrota';}
+        else if(res==='0.5'||res==='½'||res==='1/2'){resCls='tr-draw';resLabel='Tablas';}
+        else if(res==='+'){resCls='tr-win';resLabel='Bye +';}
+        else if(res==='-'){resCls='tr-loss';resLabel='Bye −';}
+        else if(res==='pendiente'||ronda.rival!=='—'){resCls='tr-pending';resLabel='Próxima';esNext=true;}
+        const colorIcon=ronda.color==='blancas'?'<span title="Blancas" style="color:#e8e8e0">♔</span>':
+                         ronda.color==='negras' ?'<span title="Negras"  style="color:#666">♚</span>':
+                         '<span style="opacity:.35">♟</span>';
+        const rtgStr=ronda.rivalRtg?`<span class="tr-rival-rtg">${esc(ronda.rivalRtg)}${ronda.rivalFed?' · '+esc(ronda.rivalFed):''}</span>`:'';
+        const row=document.createElement('div');
+        row.className='tr-row'+(esNext?' tr-next':'');
+        row.innerHTML=`
+          <span class="tr-ronda">${ronda.ronda}</span>
+          <span class="tr-color">${colorIcon}</span>
+          <div class="tr-rival-wrap">
+            <span class="tr-rival">${esc(ronda.rival)}</span>
+            ${rtgStr}
+          </div>
+          <span class="tr-res ${resCls}">${resLabel}</span>
+        `;
+        rondasList.appendChild(row);
+      });
+      // Si hay rondas futuras pendientes (no en lista), añadir filas vacías
+      const rondasMostradas=d.rondas.length;
+      const totalRondas=d.totalRondas||9;
+      for(let i=rondasMostradas+1;i<=totalRondas;i++){
+        const row=document.createElement('div');row.className='tr-row';
+        row.innerHTML=`
+          <span class="tr-ronda">${i}</span>
+          <span class="tr-color"><span style="opacity:.2">♟</span></span>
+          <div class="tr-rival-wrap"><span class="tr-rival" style="opacity:.3">Por determinar</span></div>
+          <span class="tr-none">—</span>
+        `;
+        rondasList.appendChild(row);
+      }
+    } else {
+      // No hay rondas aún — mostrar las 9 como pendientes
+      rondasWrap.style.display='block';
+      rondasList.innerHTML='';
+      for(let i=1;i<=9;i++){
+        const row=document.createElement('div');row.className='tr-row';
+        row.innerHTML=`
+          <span class="tr-ronda">${i}</span>
+          <span class="tr-color"><span style="opacity:.2">♟</span></span>
+          <div class="tr-rival-wrap"><span class="tr-rival" style="opacity:.3">Por determinar</span></div>
+          <span class="tr-none">—</span>
+        `;
+        rondasList.appendChild(row);
+      }
+    }
+    enc.style.display='block';
+  }catch(err){
+    loading.style.display='none';
+    noEnc.style.display='block';
+    noEnc.textContent='Error conectando con el servidor.';
+    console.warn('[Torneo]',err.message);
+  }
+}
+</script>
+</body>
+</html>
